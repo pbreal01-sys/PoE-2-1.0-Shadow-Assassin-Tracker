@@ -1,0 +1,2962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE 2 (1.0) Shadow Assassin — Unified Shade Stacker Tracker &amp; PoE Overlay II Guide Builder (v5)</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & DARK OBSIDIAN POE 2 THEME
+       ========================================================================== */
+    :root {
+      --bg-obsidian: #0b0c10;
+      --bg-card: #13161f;
+      --bg-surface: #1b202d;
+      --bg-input: #0d0f16;
+
+      --border-subtle: #252b3b;
+      --border-strong: #374059;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #9aa5b8;
+      --text-muted: #647087;
+
+      --gold: #c89b3c;
+      --gold-soft: rgba(200, 155, 60, 0.15);
+      --gold-border: rgba(200, 155, 60, 0.48);
+
+      --purple: #9d6cff;
+      --purple-soft: rgba(157, 108, 255, 0.15);
+      --purple-border: rgba(157, 108, 255, 0.48);
+
+      --green: #2ecc71;
+      --green-soft: rgba(46, 204, 113, 0.14);
+      --green-border: rgba(46, 204, 113, 0.48);
+
+      --crimson: #e74c3c;
+      --crimson-soft: rgba(231, 76, 60, 0.15);
+      --crimson-border: rgba(231, 76, 60, 0.5);
+
+      --cyan: #3498db;
+      --cyan-soft: rgba(52, 152, 219, 0.15);
+      --cyan-border: rgba(52, 152, 219, 0.48);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.45);
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-obsidian); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: rgba(157, 108, 255, 0.16);
+      color: #e2d4ff;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    a { color: var(--purple); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ==========================================================================
+       STICKY LIVE HUD & NAVIGATION
+       ========================================================================== */
+    .sticky-hud {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(11, 12, 16, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 4px 22px rgba(0, 0, 0, 0.55);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hud-inner { padding: 10px 18px 8px; }
+
+    .hud-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+    }
+
+    .level-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .level-box label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .level-input {
+      width: 60px;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gold-border);
+      background: var(--bg-input);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .level-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px var(--gold-soft);
+    }
+
+    .progress-wrap { flex: 1; min-width: 170px; }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      margin-bottom: 4px;
+    }
+
+    .progress-label { color: var(--text-secondary); font-weight: 600; }
+    .progress-stats { font-family: var(--font-mono); font-weight: 700; color: var(--green); }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--purple), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    .live-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Navigation Tabs */
+    .nav-wrap {
+      padding: 0 18px;
+      border-top: 1px solid rgba(37, 43, 59, 0.8);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 3px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      position: relative;
+      padding: 10px 13px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab.active { color: var(--text-primary); }
+    .nav-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--purple));
+      border-radius: 3px 3px 0 0;
+    }
+
+    /* Sub-tabs */
+    .subtab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    .subtab-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .subtab-btn:hover { color: var(--text-primary); border-color: var(--text-muted); }
+    .subtab-btn.active {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+      color: #e9dcff;
+    }
+
+    .subtab-panel { display: none; }
+    .subtab-panel.active { display: block; animation: fadeIn 0.18s ease; }
+
+    /* ==========================================================================
+       BUTTONS, BADGES & CHIPS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      user-select: none;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: #262d40; border-color: var(--text-muted); text-decoration: none; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-gold { background: var(--gold); border-color: var(--gold); color: #0b0c10; font-weight: 800; }
+    .btn-gold:hover { background: #d9ac4b; border-color: #d9ac4b; }
+
+    .btn-gold-soft { background: var(--gold-soft); border-color: var(--gold-border); color: #f3d27a; }
+    .btn-gold-soft:hover { background: rgba(200, 155, 60, 0.25); }
+
+    .btn-purple { background: var(--purple); border-color: var(--purple); color: #fff; font-weight: 700; }
+    .btn-purple:hover { background: #8552f5; border-color: #8552f5; }
+
+    .btn-green { background: var(--green-soft); border-color: var(--green-border); color: #6ee7a8; }
+    .btn-green:hover { background: rgba(46, 204, 113, 0.24); }
+
+    .btn-cyan { background: var(--cyan-soft); border-color: var(--cyan-border); color: #7cc4f5; }
+    .btn-cyan:hover { background: rgba(52, 152, 219, 0.24); }
+
+    .btn-crimson { background: var(--crimson); border-color: var(--crimson); color: #fff; font-weight: 700; }
+    .btn-crimson:hover { background: #c0392b; border-color: #c0392b; }
+
+    .btn-danger { background: var(--crimson-soft); border-color: var(--crimson-border); color: #ff9c92; }
+    .btn-danger:hover { background: rgba(231, 76, 60, 0.28); }
+
+    .btn-sm { padding: 4px 9px; font-size: 0.73rem; }
+    .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .badge-gold { background: var(--gold-soft); color: #f3d27a; border: 1px solid var(--gold-border); }
+    .badge-purple { background: var(--purple-soft); color: #d8c2ff; border: 1px solid var(--purple-border); }
+    .badge-green { background: var(--green-soft); color: #6ee7a8; border: 1px solid var(--green-border); }
+    .badge-crimson { background: var(--crimson-soft); color: #ff9c92; border: 1px solid var(--crimson-border); }
+    .badge-cyan { background: var(--cyan-soft); color: #7cc4f5; border: 1px solid var(--cyan-border); }
+    .badge-neutral { background: rgba(154, 165, 184, 0.12); color: var(--text-secondary); border: 1px solid var(--border-strong); }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .search-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--purple-border);
+      color: #e2d4ff;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .search-chip:hover {
+      background: var(--purple-soft);
+      border-color: var(--purple);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT, LAYOUT & CARDS
+       ========================================================================== */
+    .main-content {
+      padding: 18px;
+      min-height: calc(100vh - 165px);
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.18s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-toolbar h2 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .card.highlight-current {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold-border), 0 0 22px rgba(200, 155, 60, 0.16), var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 15px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-header.collapsible { cursor: pointer; user-select: none; }
+    .card-header.collapsible:hover { background: #222839; }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-body { padding: 14px 15px; }
+    .card.collapsed .card-body { display: none; }
+
+    .chevron {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+    .card.collapsed .chevron { transform: rotate(-90deg); }
+
+    /* Callouts */
+    .callout {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border-left: 4px solid;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+
+    .callout-crimson { background: var(--crimson-soft); border-color: var(--crimson); color: #ffd4cf; }
+    .callout-gold { background: var(--gold-soft); border-color: var(--gold); color: #f9e6b3; }
+    .callout-purple { background: var(--purple-soft); border-color: var(--purple); color: #e8dcff; }
+    .callout-green { background: var(--green-soft); border-color: var(--green); color: #d3f9e3; }
+    .callout-cyan { background: var(--cyan-soft); border-color: var(--cyan); color: #d6eefc; }
+    .callout strong { color: #fff; }
+
+    /* ==========================================================================
+       CHECKLISTS, FORMS & TABLES
+       ========================================================================== */
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .check-item:hover { border-color: var(--border-strong); background: #111521; }
+    .check-item.checked {
+      background: rgba(46, 204, 113, 0.06);
+      border-color: rgba(46, 204, 113, 0.3);
+    }
+
+    .check-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      min-width: 17px;
+      margin-top: 2px;
+      border-radius: 4px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-card);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .check-item input[type="checkbox"]:checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .check-item input[type="checkbox"]:checked::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 5px;
+      height: 9px;
+      border: solid #052e16;
+      border-width: 0 2.5px 2.5px 0;
+      transform: rotate(45deg);
+    }
+
+    .check-text { flex: 1; font-size: 0.85rem; color: var(--text-primary); }
+    .check-item.checked .check-text { color: var(--text-muted); text-decoration: line-through; }
+    .check-item.checked .check-text strong { color: var(--text-muted); }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .tag-skill { background: var(--purple-soft); color: #e2d4ff; }
+    .tag-trial { background: var(--crimson-soft); color: #ff9c92; }
+    .tag-spirit { background: var(--cyan-soft); color: #7cc4f5; }
+    .tag-gear { background: var(--gold-soft); color: #f3d27a; }
+    .tag-tree { background: var(--green-soft); color: #6ee7a8; }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .val-ok { color: var(--green); }
+    .val-bad { color: var(--crimson); }
+    .val-gold { color: var(--gold); }
+    .val-purple { color: var(--purple); }
+    .val-cyan { color: var(--cyan); }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+    }
+
+    .textarea-mono {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.45;
+      word-break: break-all;
+    }
+
+    .input-ctrl:focus, .select-ctrl:focus, .textarea-ctrl:focus {
+      outline: none;
+      border-color: var(--purple);
+      box-shadow: 0 0 0 2px var(--purple-soft);
+    }
+
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.25s ease, background-color 0.2s ease;
+    }
+
+    .bar-fill.over { background: var(--crimson); }
+    .bar-fill.warn { background: var(--gold); }
+
+    .url-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+    }
+
+    .url-row-label {
+      min-width: 210px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .url-row .input-ctrl { flex: 1; min-width: 200px; font-family: var(--font-mono); font-size: 0.78rem; }
+
+    .filter-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-secondary);
+      font-size: 0.83rem;
+    }
+    .filter-list li { margin-bottom: 4px; }
+    .filter-list strong { color: var(--text-primary); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--border-subtle); }
+    th {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:last-child td { border-bottom: none; }
+    .empty-state { text-align: center; padding: 18px; color: var(--text-muted); font-style: italic; }
+
+    .area-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .area-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .iframe-preview-box {
+      display: none;
+      margin-top: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-input);
+    }
+    .iframe-preview-box.open { display: block; }
+    .iframe-preview-box iframe {
+      width: 100%;
+      height: 520px;
+      border: none;
+      display: block;
+    }
+
+    /* ==========================================================================
+       MODAL & TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--crimson-border);
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+    }
+    .modal-box h3 { margin: 0 0 8px; color: #ff9c92; }
+    .modal-box p { margin: 0 0 16px; color: var(--text-secondary); font-size: 0.86rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 300;
+      background: var(--bg-surface);
+      border: 1px solid var(--green-border);
+      color: var(--text-primary);
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      font-size: 0.83rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { border-color: var(--crimson); color: #ff9c92; }
+
+    @media (max-width: 640px) {
+      .hud-inner, .nav-wrap, .main-content { padding-left: 12px; padding-right: 12px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .brand h1 { font-size: 0.98rem; }
+      .url-row-label { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY LIVE HUD & NAVIGATION
+       ======================================================================== -->
+  <div class="sticky-hud">
+    <div class="container">
+      <div class="hud-inner">
+        <div class="hud-top">
+          <div class="brand">
+            <h1>
+              <span style="color:var(--gold);">Shadow Assassin 1.0</span>
+              <span class="badge badge-gold">Trade League</span>
+              <span class="badge badge-purple">v5 Tree Optimized</span>
+            </h1>
+          </div>
+
+          <div class="hud-actions">
+            <button class="btn btn-sm" id="btnExport" type="button">Export JSON</button>
+            <button class="btn btn-sm" id="btnImport" type="button">Import JSON</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
+            <button class="btn btn-sm btn-danger" id="btnReset" type="button">Reset</button>
+          </div>
+        </div>
+
+        <div class="status-strip">
+          <div class="level-box">
+            <label for="charLevelInput">Level:</label>
+            <input type="number" id="charLevelInput" class="level-input" min="1" max="100" value="1" />
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span class="progress-label">Global Progress (Campaign + 1.0 Tree)</span>
+              <span class="progress-stats" id="globalProgressText">0 / 0 (0%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="globalProgressBar"></div>
+            </div>
+          </div>
+
+          <div class="live-badges">
+            <span class="badge badge-purple" id="hudArmyBadge" title="Regular Shade Cap + Nightmare Demon Shades">Army: 5 / 10</span>
+            <span class="badge badge-green" id="hudSpiritBadge" title="Reserved Spirit / Available Spirit">Spirit: 30 / 30</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7-TAB NAVIGATION -->
+      <nav class="nav-wrap" aria-label="Main Navigation">
+        <div class="nav-tabs" role="tablist">
+          <button class="nav-tab active" data-tab="campaign" role="tab" type="button">1. Campaign &amp; Ascendancy</button>
+          <button class="nav-tab" data-tab="tree" role="tab" type="button">2. 1.0 Passive Tree (OPTIMIZED)</button>
+          <button class="nav-tab" data-tab="shade" role="tab" type="button">3. Shade Army &amp; Spirit</button>
+          <button class="nav-tab" data-tab="gems" role="tab" type="button">4. Skills &amp; Gem Links</button>
+          <button class="nav-tab" data-tab="trade" role="tab" type="button">5. Trade Filters &amp; Coin Log</button>
+          <button class="nav-tab" data-tab="pivot" role="tab" type="button">6. Trial 3 Pivot &amp; Notes</button>
+          <button class="nav-tab" data-tab="overlay" role="tab" type="button">7. PoE Overlay II Builder (Synced)</button>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN CONTENT
+       ======================================================================== -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- ====================================================================
+           TAB 1: CAMPAIGN & ASCENDANCY
+           ==================================================================== -->
+      <section id="tab-campaign" class="tab-panel active">
+        <div class="callout callout-gold">
+          <strong>Act 1 Dual-Wield Start Trick:</strong> Pick up your 1st Dagger &rarr; <strong>DO NOT equip</strong> &rarr; Restart at Checkpoint &rarr; Pick up 2nd Dagger &rarr; Equip Both.<br />
+          <strong>1.0 Darkness Tooltip Reminder:</strong> Darkness deals <strong>2% more damage per Darkness expended</strong> (base cap: <strong>30</strong>).
+        </div>
+
+        <div class="section-toolbar">
+          <h2>Act-by-Act Campaign &amp; Endgame Progression</h2>
+          <div class="btn-row">
+            <button class="btn btn-sm" id="btnExpandActs" type="button">Expand All</button>
+            <button class="btn btn-sm" id="btnCollapseActs" type="button">Collapse All</button>
+          </div>
+        </div>
+
+        <div id="campaignContainer"></div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 2: 1.0 PASSIVE TREE (OPTIMIZED)
+           ==================================================================== -->
+      <section id="tab-tree" class="tab-panel">
+        <div class="section-toolbar">
+          <h2>1.0 Passive Tree — Optimized Blueprint (~95–100 Points)</h2>
+          <span class="badge badge-green" id="treeMilestoneBadge">0 / 0 Milestones</span>
+        </div>
+
+        <!-- SECTION A: LIVE 1.0 TREE TOOLS BAR -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Section A — Live 1.0 Tree Tools</h3>
+            <span class="badge badge-cyan">Press Ctrl+F5 &amp; Select Shadow Class!</span>
+          </div>
+          <div class="card-body">
+            <div class="btn-row">
+              <a class="btn btn-purple" href="https://poe2db.tw/us/passive-skill-tree/" target="_blank" rel="noopener noreferrer">1. PoE2DB 1.0 Passive Tree</a>
+              <a class="btn btn-green" href="https://stockei.github.io/poe2-tree-compare/versions/v1.0.0-0.5.5-to-1.0.0-preview/" target="_blank" rel="noopener noreferrer">2. 0.5.5 &rarr; 1.0 Visual Diff Tool (166 New Shadow Nodes in Green!)</a>
+              <a class="btn btn-cyan" href="https://caldera.earth/poe2/" target="_blank" rel="noopener noreferrer">3. Caldera 1.0 Tree Planner (Stat Search + Press S)</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION B: SINGLE-KEYWORD SEARCH CHIPS -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Section B — Single-Keyword PoE2DB Search Chips</h3>
+            <span class="badge badge-gold">Click to Copy</span>
+          </div>
+          <div class="card-body">
+            <div class="callout callout-crimson" style="margin-bottom:8px;">
+              <strong>Search Tip:</strong> Do <strong>NOT</strong> search multi-word phrases like <code>"Shade Limit"</code> on PoE2DB — passive wording differs from item implicits. Use single keywords below!
+            </div>
+            <div class="chip-wrap" id="searchChipsContainer"></div>
+          </div>
+        </div>
+
+        <!-- SECTION C: 5-PHASE OPTIMAL POINT-BY-POINT BLUEPRINT -->
+        <div id="treePhasesContainer"></div>
+
+        <!-- SECTION D: BEST SOLAR AMULET ANOINT TABLE -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Section D — Best Solar Amulet Anoint Comparison</h3>
+            <span class="badge badge-gold">Pick 1 for Your Solar Amulet</span>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Role</th>
+                    <th>Notable</th>
+                    <th>Anoint Oils</th>
+                    <th>Why Take It</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="badge badge-green">Budget / Low-Life</span></td>
+                    <td><strong>Killer Instinct</strong></td>
+                    <td><code>Greed + Paranoia + Greed</code></td>
+                    <td>Cheap oils; 40% Full Life + 60% Low Life Attack Dmg (saves travel points).</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-purple">Dual-Wield DPS</span></td>
+                    <td><strong>Blade Flurry</strong> / <strong>Push the Advantage</strong></td>
+                    <td><code>Envy + Envy + Despair</code> / <code>Fear + Ire + Disgust</code></td>
+                    <td>Attack Speed while Dual Wielding or +40% 1H Melee Crit Damage Bonus.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge badge-cyan">Core Defense</span></td>
+                    <td><strong>Subterfuge Mask</strong> / <strong>Spectral Ward</strong></td>
+                    <td><code>Ire + Suffering + Paranoia</code> / <code>Envy + Fear + Suffering</code></td>
+                    <td>Massive Evasion/ES scaling for Ghost Dance if you want to skip travel.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION E: 1.0 PASSIVE TREE TRAPS TO AVOID -->
+        <div class="card" style="border-color:var(--crimson-border);">
+          <div class="card-header" style="background:rgba(231, 76, 60, 0.14);">
+            <h3 class="card-title" style="color:#ff9c92;">Section E — 1.0 Passive Tree Traps to Avoid</h3>
+            <span class="badge badge-crimson">DO NOT ALLOCATE</span>
+          </div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="callout callout-crimson" style="margin-bottom:0;">
+                <strong>1. DO NOT take Embrace the Night:</strong> Removes all Spirit for Nightguard &rarr; bricks <strong>Ghost Dance</strong>, <strong>Grim Bargain</strong>, and <strong>Dire Strike I/II</strong>.
+              </div>
+              <div class="callout callout-crimson" style="margin-bottom:0;">
+                <strong>2. DO NOT take Pain Attunement:</strong> 1.0 rework gives 20% more dmg when hit on Low Life, but enemies gain <strong>+50% Crit Damage Bonus against you</strong> &rarr; too rippy on Evasion/ES.
+              </div>
+              <div class="callout callout-crimson" style="margin-bottom:0;">
+                <strong>3. DO NOT take Vigorous / Arcane Remnants:</strong> Nerfed in 1.0 from instant 3% recovery down to <strong>2% regen/sec if collected recently</strong>.
+              </div>
+              <div class="callout callout-crimson" style="margin-bottom:0;">
+                <strong>4. DO NOT chase old Crit Chance or pure-ES Jewel Sockets:</strong> Generic tree Crit Chance was gutted in 1.0, and pure-ES wheels have <strong>NO Jewel Sockets</strong> in 1.0.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION F: PHASED TREE URL SAVER -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Section F — Phased Tree URL Saver</h3>
+            <button class="btn btn-sm btn-cyan" id="btnToggleIframe" type="button">Toggle Preview</button>
+          </div>
+          <div class="card-body">
+            <div id="treeUrlsContainer"></div>
+            <div class="iframe-preview-box" id="treeIframeBox">
+              <div style="padding:8px 12px; background:var(--bg-surface); border-bottom:1px solid var(--border-subtle); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                <span style="font-size:0.78rem; color:var(--text-secondary);">
+                  Previewing: <code id="iframeCurrentUrl">https://poe2db.tw/us/passive-skill-tree/</code>
+                  <span style="color:var(--gold);">(If blank, site blocks iframes — click Open Tree.)</span>
+                </span>
+                <a class="btn btn-sm btn-purple" id="iframeOpenNewTab" href="https://poe2db.tw/us/passive-skill-tree/" target="_blank" rel="noopener noreferrer">Open in New Tab</a>
+              </div>
+              <iframe id="treePreviewIframe" title="Passive Tree Preview" src="about:blank"></iframe>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION G: CUSTOM DISCOVERED 1.0 NOTABLES LOG -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Section G — Custom Discovered 1.0 Notables Log</h3>
+            <span class="badge badge-purple" id="customNotablesCount">0 Logged</span>
+          </div>
+          <div class="card-body">
+            <div class="callout callout-purple">
+              Log any new green 1.0 Shade/Darkness notables you spot on launch day here — then click <strong>"Sync Custom Tree Notables from Tab 2 into Overlay Notes"</strong> in Tab 7 to push them straight into your PoE Overlay II presets.
+            </div>
+            <form id="customNotableForm" class="form-row" style="align-items:flex-end;">
+              <div class="form-group" style="flex:1.2;">
+                <label for="cnName">Notable Name</label>
+                <input type="text" id="cnName" class="input-ctrl" placeholder="e.g., Umbral Mastery" required />
+              </div>
+              <div class="form-group" style="flex:1.8;">
+                <label for="cnEffect">1.0 Effect / Stat</label>
+                <input type="text" id="cnEffect" class="input-ctrl" placeholder="e.g., +1 Shade Limit, 15% Shade Duration" required />
+              </div>
+              <div class="form-group" style="flex:0 0 auto; min-width:auto;">
+                <button type="submit" class="btn btn-purple" style="height:35px;">+ Add Notable</button>
+              </div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Notable Name</th>
+                    <th>1.0 Effect</th>
+                    <th style="width:60px;">Del</th>
+                  </tr>
+                </thead>
+                <tbody id="customNotablesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 3: SHADE ARMY & SPIRIT
+           ==================================================================== -->
+      <section id="tab-shade" class="tab-panel">
+        <div class="grid-2">
+          <!-- SHADE STACKER ARMY CALCULATOR -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Shade Stacker Army Calculator</h3>
+              <span class="badge badge-purple">Base Limit = 3 (Verified)</span>
+            </div>
+            <div class="card-body">
+              <div class="stat-grid">
+                <div class="stat-box">
+                  <div class="stat-label">Regular Shade Cap</div>
+                  <div class="stat-val val-gold" id="shadeRegVal">5</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Nightmare Demons</div>
+                  <div class="stat-val val-purple" id="shadeNightVal">5</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Total Active Army</div>
+                  <div class="stat-val val-ok" id="shadeTotalVal">10</div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="shadeTree">Passive Tree +Shade (0–5)</label>
+                  <input type="number" id="shadeTree" class="input-ctrl" min="0" max="5" value="2" />
+                </div>
+                <div class="form-group">
+                  <label for="shadeCoins">+1 Shade Prospero's Coins (0–2)</label>
+                  <select id="shadeCoins" class="select-ctrl">
+                    <option value="0">0 Coins (+0)</option>
+                    <option value="1">1 Coin (+1)</option>
+                    <option value="2">2 Coins (+2)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="toggle-grid">
+                <label class="check-item"><input type="checkbox" id="shadeDualKris" /><span class="check-text"><strong>Dual Phantom Kris</strong> (+2)</span></label>
+                <label class="check-item"><input type="checkbox" id="shadeNightwalker" /><span class="check-text"><strong>Nightwalker Boots</strong> (+2)</span></label>
+              </div>
+
+              <div class="callout callout-purple" style="margin-bottom:0;" id="shadeArmySummary"></div>
+            </div>
+          </div>
+
+          <!-- COWARD'S LEGACY 100% CURSE IMMUNITY TRACKER -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Coward's Legacy 100% Curse Immunity</h3>
+              <span class="badge badge-neutral" id="cursePctBadge">0% Reduced</span>
+            </div>
+            <div class="card-body">
+              <div class="bar-track">
+                <div class="bar-fill" id="curseBarFill"></div>
+              </div>
+
+              <div id="curseBanner" class="callout" style="display:none;"></div>
+
+              <ul class="checklist" style="margin-bottom:10px;">
+                <li>
+                  <label class="check-item">
+                    <input type="checkbox" id="curseBelt" />
+                    <span class="check-text"><strong>Step 1: Coward's Legacy Belt</strong> (1.0 Rework: Always Low Life + 5% MS + Despair curse)</span>
+                  </label>
+                </li>
+                <li>
+                  <label class="check-item">
+                    <input type="checkbox" id="curseHollow" />
+                    <span class="check-text"><strong>Step 2: The Hollowkeeper</strong> (Requires First Principle + First Teachings &rarr; <strong>+50% Reduced Curse Effect</strong>)</span>
+                  </label>
+                </li>
+                <li>
+                  <label class="check-item">
+                    <input type="checkbox" id="curseRune" />
+                    <span class="check-text"><strong>Step 3: Craiceann's Rune of Warding</strong> in Body Armour (<strong>+50% Reduced Curse Effect</strong>)</span>
+                  </label>
+                </li>
+                <li>
+                  <label class="check-item">
+                    <input type="checkbox" id="curseInnerFaith" />
+                    <span class="check-text"><strong>Optional Backup: Inner Faith</strong> (20% Eva/ES + <strong>+25% Reduced Curse Effect</strong>)</span>
+                  </label>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- SPIRIT BUDGET CALCULATOR & PRESETS -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Spirit Budget Calculator &amp; One-Click Presets</h3>
+            <span class="badge badge-gold">Campaign Cap: 100 &bull; Low-Life Target: 150</span>
+          </div>
+          <div class="card-body">
+            <div class="btn-row" style="margin-bottom:12px;">
+              <button class="btn btn-sm" type="button" data-sp-preset="act1">Act 1 (30)</button>
+              <button class="btn btn-sm btn-gold-soft" type="button" data-sp-preset="act5">Act 5–6 Clean (90)</button>
+              <button class="btn btn-sm btn-cyan" type="button" data-sp-preset="earlyMaps">Early Maps Budget (120: Wind Dancer)</button>
+              <button class="btn btn-sm btn-purple" type="button" data-sp-preset="lowLife">Yellow Maps Coward's Legacy (150: Dire I+II)</button>
+              <button class="btn btn-sm" type="button" data-sp-preset="guard">Guard Variant (150: Cloak)</button>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-label">Available Spirit</div>
+                <div class="stat-val val-gold" id="spAvailVal">30</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Reserved Spirit</div>
+                <div class="stat-val val-purple" id="spUsedVal">30</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Remaining</div>
+                <div class="stat-val val-ok" id="spRemVal">0</div>
+              </div>
+            </div>
+
+            <div class="bar-track">
+              <div class="bar-fill" id="spiritBarFill"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="spCampaign">Campaign Spirit Cap</label>
+                <select id="spCampaign" class="select-ctrl">
+                  <option value="30">Act 1 — King in the Mists (30)</option>
+                  <option value="60">Act 3 — Ignagduk (60)</option>
+                  <option value="100">Act 5–6 Complete (100)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="spGear">Gear Spirit (Solar Amulet / Chest / Against the Darkness)</label>
+                <input type="number" id="spGear" class="input-ctrl" min="0" max="200" value="0" />
+              </div>
+              <div class="form-group">
+                <label for="spExtra">Extra Support Spirit</label>
+                <input type="number" id="spExtra" class="input-ctrl" min="0" max="100" value="0" />
+              </div>
+            </div>
+
+            <div class="toggle-grid">
+              <label class="check-item"><input type="checkbox" id="gemGD" /><span class="check-text"><strong>Ghost Dance</strong> (30)</span></label>
+              <label class="check-item"><input type="checkbox" id="gemGrim" /><span class="check-text"><strong>Grim Bargain</strong> (60)</span></label>
+              <label class="check-item"><input type="checkbox" id="gemWD" /><span class="check-text"><strong>Wind Dancer</strong> (30)</span></label>
+              <label class="check-item"><input type="checkbox" id="gemCloak" /><span class="check-text"><strong>Cloak of Darkness</strong> (60)</span></label>
+              <label class="check-item"><input type="checkbox" id="gemDire1" /><span class="check-text"><strong>Dire Strike I</strong> (30)</span></label>
+              <label class="check-item"><input type="checkbox" id="gemDire2" /><span class="check-text"><strong>Dire Strike II</strong> (30)</span></label>
+            </div>
+
+            <div class="callout callout-gold" style="margin-bottom:0;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px;">
+                <strong>Cloak of Darkness Guard Estimator</strong>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <label for="maxDarknessInput" style="font-size:0.78rem; font-weight:700;">Max Darkness:</label>
+                  <input type="number" id="maxDarknessInput" class="input-ctrl" style="width:74px; text-align:center;" min="30" max="120" value="30" />
+                </div>
+              </div>
+              <div id="guardEstimateOutput"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 4: SKILLS & GEM LINKS
+           ==================================================================== -->
+      <section id="tab-gems" class="tab-panel">
+        <div class="section-toolbar">
+          <h2>1.0 Skills, Support Links &amp; Launch-Day Verification</h2>
+          <span class="badge badge-purple">Click "Copy Links" on any card</span>
+        </div>
+
+        <div id="skillsContainer" class="grid-2"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Core Combat Rotations</h3>
+            <span class="badge badge-gold">Stealth &rarr; Nightmare + Eclipse</span>
+          </div>
+          <div class="card-body">
+            <div class="grid-3">
+              <div class="callout callout-purple" style="margin-bottom:0;">
+                <strong>Acts 1–4 Clear:</strong><br />
+                Open with <strong>Shroud (+Conceal)</strong> or <strong>Bloodstalker</strong> &rarr; Ambush <strong>Blade of Night</strong> to sweep &amp; apply Engulfed in Darkness &rarr; clean up rares with <strong>Shadow Assault / Shadow Extraction</strong>.
+              </div>
+              <div class="callout callout-gold" style="margin-bottom:0;">
+                <strong>Acts 1–4 Boss:</strong><br />
+                Set 2 <strong>Pounce</strong> (Mark) + <strong>Wing Blast</strong> (Stun) &rarr; <strong>Whispers of the Damned</strong> from Stealth &rarr; Ambush <strong>Blade of Night</strong> &rarr; alternate <strong>Shadow Extraction</strong> &amp; <strong>Shadow Assault</strong>.
+              </div>
+              <div class="callout callout-crimson" style="margin-bottom:0;">
+                <strong>Act 5+ Nightmare + Eclipse Burst:</strong><br />
+                <strong>Pounce</strong> &rarr; <strong>Shroud (+Conceal) / Bloodstalker</strong> &rarr; cap Shades with <strong>Shadow Assault</strong> &rarr; pop <strong>Nightmare</strong> &rarr; cast <strong>Eclipse</strong> &rarr; spam <strong>Shadow Assault</strong> while your army feeds Grim Bargain!
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 5: TRADE FILTERS & COIN LOG
+           ==================================================================== -->
+      <section id="tab-trade" class="tab-panel">
+        <div class="section-toolbar">
+          <h2>7 One-Click Copyable Day 1–3 Trade Search Filters</h2>
+          <span class="badge badge-gold">Trade League 1.0</span>
+        </div>
+
+        <div id="tradeFiltersContainer" class="grid-3"></div>
+
+        <div class="callout callout-cyan">
+          <strong>Prospero's Coin Market Cheat Sheet:</strong>
+          <strong>Day 1–2:</strong> SELL inflated cross-class coins (Bullseye, Penetrate, Pathfinder poison, Chayula) to fund daggers &amp; defenses &rarr;
+          <strong>Day 3–5:</strong> BUY cheap functional starter coins once supply floods &rarr;
+          <strong>Week 1+:</strong> Farm/buy T15 Pinnacle <strong>+1 Shade Limit</strong> &amp; Max Darkness coins before streamer guides spike them.
+        </div>
+
+        <!-- Prospero's Coin Drop & Trade Profit Log -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Prospero's Coin Drop &amp; Trade Profit Log</h3>
+            <span class="badge badge-neutral" id="totalCoinsBadge">Logged: 0</span>
+          </div>
+          <div class="card-body">
+            <div class="stat-grid" style="max-width:460px;">
+              <div class="stat-box">
+                <div class="stat-label">Net Profit (Exalts)</div>
+                <div class="stat-val val-gold" id="netExaltVal">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Net Profit (Divines)</div>
+                <div class="stat-val val-purple" id="netDivineVal">0</div>
+              </div>
+            </div>
+
+            <form id="coinForm" class="form-row" style="align-items:flex-end;">
+              <div class="form-group" style="flex:1.5;">
+                <label for="coinMods">Coin Mods</label>
+                <input type="text" id="coinMods" class="input-ctrl" placeholder="e.g., +1 Shade Limit / Bullseye" required />
+              </div>
+              <div class="form-group" style="flex:1;">
+                <label for="coinBoss">Boss / Tier</label>
+                <input type="text" id="coinBoss" class="input-ctrl" placeholder="e.g., T15 / Act 4 Boss" />
+              </div>
+              <div class="form-group" style="flex:0.8;">
+                <label for="coinAction">Action</label>
+                <select id="coinAction" class="select-ctrl">
+                  <option value="Sold">Sold</option>
+                  <option value="Bought">Bought</option>
+                  <option value="Equipped">Equipped</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex:0.7;">
+                <label for="coinAmount">Amount</label>
+                <input type="number" id="coinAmount" class="input-ctrl" min="0" step="0.5" value="0" />
+              </div>
+              <div class="form-group" style="flex:0.8;">
+                <label for="coinCurr">Currency</label>
+                <select id="coinCurr" class="select-ctrl">
+                  <option value="Exalt">Exalt</option>
+                  <option value="Divine">Divine</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex:0 0 auto; min-width:auto;">
+                <button type="submit" class="btn btn-gold" style="height:35px;">+ Add Entry</button>
+              </div>
+            </form>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Coin Mods</th>
+                    <th>Boss / Tier</th>
+                    <th>Action</th>
+                    <th>Amount</th>
+                    <th style="width:60px;">Del</th>
+                  </tr>
+                </thead>
+                <tbody id="coinLogBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 6: TRIAL 3 PIVOT & NOTES
+           ==================================================================== -->
+      <section id="tab-pivot" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Trial 3 (6/8 Pts) Stay Assassin vs. Pivot to Infiltrator</h3>
+              <span class="badge badge-green" id="pivotVerdictBadge">STAY ASSASSIN</span>
+            </div>
+            <div class="card-body">
+              <div id="pivotVerdictBox" class="callout callout-green"></div>
+              <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:0;">
+                Toggle ON each positive diagnostic check that holds true on launch weekend:
+              </p>
+              <div id="pivotChecksContainer" style="margin-bottom:14px;"></div>
+
+              <div class="callout callout-purple" style="margin-bottom:0;">
+                <strong>Exact PoE 2 Respec Steps (Zero Re-Leveling):</strong><br />
+                1. Run <strong>Trial 3</strong> (3-Floor Sekhemas Area Lvl 60+ or 10-Trial Chaos Area Lvl 65+).<br />
+                2. In the reward room, pay <strong>Gold</strong> to <strong>Balbala / Trialmaster</strong> to refund all Assassin points.<br />
+                3. Select <strong>Infiltrator</strong> at the Altar of Ascension (<strong>Kalguuran Runic Ward</strong>, <strong>Stolen Sight</strong>, <strong>Expert Planning</strong>).
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Auto-Saving Launch-Day Scratchpad</h3>
+              <span class="badge badge-neutral" id="scratchpadSavedAt">Auto-saves on type</span>
+            </div>
+            <div class="card-body">
+              <textarea
+                id="scratchpad"
+                class="textarea-ctrl"
+                style="min-height:340px; resize:vertical;"
+                placeholder="Paste vendor regex, Ancestral Crescendo test results, Coward's Legacy price checks, or PoE2DB notes here..."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 7: POE OVERLAY II BUILDER (SYNCED)
+           ==================================================================== -->
+      <section id="tab-overlay" class="tab-panel">
+        <div class="section-toolbar">
+          <h2>PoE Overlay II Campaign Guide Builder (Synced with v5)</h2>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-green" id="btnSyncCustomNotables" type="button">Sync Custom Tree Notables from Tab 2 into Overlay Notes</button>
+            <button class="btn btn-sm btn-danger" id="btnResetPresets" type="button">Reset Presets to v5 Defaults</button>
+          </div>
+        </div>
+
+        <div class="subtab-bar">
+          <button class="subtab-btn active" data-subtab="share" type="button">View A: Offline exile-guide:1: Share Code Builder</button>
+          <button class="subtab-btn" data-subtab="manual" type="button">View B: Manual Copy-Paste Act Cards (Acts 1–6 &amp; Maps)</button>
+        </div>
+
+        <!-- VIEW A: SHARE CODE BUILDER -->
+        <div id="subtab-share" class="subtab-panel active">
+          <div class="callout callout-gold">
+            <strong>Troubleshooting Empty <code>"areas"</code>:</strong> If you export a blank guide from PoE Overlay II, its <code>"areas"</code> block is empty (<code>{}</code>) and guessed zone IDs will be ignored on import. Add <strong>one <code>test</code> note in Acts 1–4 towns</strong> inside PoE Overlay II first, export that seed code, and paste it below! <em>(Note: Acts 5–6 are waiting on PoE Overlay II's 1.0 data update.)</em>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Step 1 — Paste &amp; Decode <code>exile-guide:1:...</code> Seed Code</h3>
+              <span class="badge badge-neutral" id="overlaySchemaBadge">Waiting for seed</span>
+            </div>
+            <div class="card-body">
+              <textarea
+                id="overlaySeedInput"
+                class="textarea-ctrl textarea-mono"
+                rows="4"
+                placeholder="Paste your PoE Overlay II exile-guide:1:... seed code here, or click 'Load Demo Seed (Acts 1–4)'..."
+              ></textarea>
+              <div class="btn-row" style="margin-top:10px;">
+                <button class="btn btn-gold" id="btnDecodeSeed" type="button">Decode Seed Code</button>
+                <button class="btn btn-purple" id="btnLoadDemoSeed" type="button">Load Demo Seed (Acts 1–4)</button>
+                <button class="btn" id="btnClearSeed" type="button">Clear</button>
+              </div>
+              <div id="overlayDecodeStatus" style="margin-top:10px;"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Step 2 — Map v5 Shadow Assassin Presets to Detected Area IDs</h3>
+              <button class="btn btn-sm btn-purple" id="btnAutoMapActs" type="button">Auto-Map Acts 1–4</button>
+            </div>
+            <div class="card-body">
+              <div class="form-group" style="max-width:480px; margin-bottom:14px;">
+                <label for="overlayGuideName">Guide Name</label>
+                <input type="text" id="overlayGuideName" class="input-ctrl" value="PoE 2 1.0 Shadow Assassin v5 (Trade)" />
+              </div>
+
+              <div id="overlayAreaList">
+                <div style="color:var(--text-muted); font-style:italic; padding:8px 0;">
+                  Decode a seed code in Step 1 (or click "Load Demo Seed") to map your area IDs here.
+                </div>
+              </div>
+
+              <div class="form-row" style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border-subtle); align-items:flex-end;">
+                <div class="form-group" style="flex:1.4;">
+                  <label for="newAreaKeyInput">Add Manual Area ID</label>
+                  <input type="text" id="newAreaKeyInput" class="input-ctrl textarea-mono" placeholder="e.g., g5_town_act5" />
+                </div>
+                <div class="form-group" style="flex:1;">
+                  <label for="newAreaPresetSel">Assign Preset</label>
+                  <select id="newAreaPresetSel" class="select-ctrl"></select>
+                </div>
+                <div class="form-group" style="flex:0 0 auto; min-width:auto;">
+                  <button class="btn btn-green" id="btnAddAreaKey" type="button" style="height:35px;">+ Add Area</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Step 3 — Generate, Round-Trip Verify &amp; Copy Share Code</h3>
+              <span class="badge badge-neutral" id="overlayVerifyBadge">Not generated yet</span>
+            </div>
+            <div class="card-body">
+              <div class="btn-row" style="margin-bottom:10px;">
+                <button class="btn btn-gold" id="btnGenerateShare" type="button">Generate &amp; Re-Encode Share Code</button>
+                <button class="btn btn-green" id="btnCopyShare" type="button">Copy Share Code</button>
+              </div>
+              <textarea
+                id="overlayOutputCode"
+                class="textarea-ctrl textarea-mono"
+                rows="4"
+                readonly
+                placeholder="Your verified exile-guide:1:... share code will appear here..."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW B: MANUAL COPY-PASTE ACT CARDS -->
+        <div id="subtab-manual" class="subtab-panel">
+          <div class="section-toolbar">
+            <div>
+              <h3 style="margin:0; font-size:1rem;">Editable v5 Manual Copy-Paste Cards (Shared Live Store)</h3>
+              <div style="font-size:0.8rem; color:var(--text-secondary);">Edits here automatically sync with the Share Code Builder above.</div>
+            </div>
+            <button class="btn btn-gold" id="btnCopyAllActs" type="button">Copy All Acts</button>
+          </div>
+          <div id="manualCardsGrid" class="grid-2"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       RESET CONFIRMATION MODAL & TOAST
+       ======================================================================== -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="modal-box">
+      <h3 id="resetTitle">Reset All v5 Tracker Data?</h3>
+      <p>This will clear all checkboxes, saved Tree URLs, Custom Notables, Shade/Spirit/Curse settings, Coin Log, Pivot checks, scratchpad, and Overlay presets. Export JSON first if you want a backup.</p>
+      <div class="modal-actions">
+        <button class="btn" id="btnCancelReset" type="button">Cancel</button>
+        <button class="btn btn-crimson" id="btnConfirmReset" type="button">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC (PURE VANILLA JS, ZERO EXTERNAL DEPENDENCIES)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'poe2_1_0_assassin_unified_v5';
+      const DEFAULT_TREE_URL = 'https://poe2db.tw/us/passive-skill-tree/';
+
+      /* ----------------------------------------------------------------------
+         STATIC DATA DEFINITIONS
+         ---------------------------------------------------------------------- */
+      const CAMPAIGN_ACTS = [
+        {
+          id: 'act1', title: 'Act 1', range: 'Lvl 1–16', min: 1, max: 16,
+          items: [
+            { id: 'c_a1_1', tag: 'gear', text: '<strong>Dual-Wield Start Trick:</strong> Pick up 1st Dagger &rarr; DO NOT equip &rarr; Restart at Checkpoint &rarr; Pick up 2nd Dagger &rarr; Equip Both.' },
+            { id: 'c_a1_2', tag: 'skill', text: 'Grab <strong>Shroud + Conceal</strong> (+10 Darkness on Stealth), <strong>Ethereal Knives</strong>, <strong>Viper Strike</strong>.' },
+            { id: 'c_a1_3', tag: 'skill', text: 'Lvl 6: Unlock <strong>Blade of Night</strong> &bull; Lvl 14: Unlock <strong>Shadow Assault</strong> &amp; <strong>Whispers of the Damned</strong>.' },
+            { id: 'c_a1_4', tag: 'spirit', text: 'Lvl 10: <strong>King in the Mists</strong> &rarr; +30 Spirit &rarr; activate <strong>Ghost Dance (30 Spirit)</strong>.' },
+            { id: 'c_a1_5', tag: 'tree', text: '<strong>Passive Phase 1:</strong> Shadow-start CDR + Dual-Wield / Dagger damage &amp; speed.' },
+            { id: 'c_a1_6', tag: 'gear', text: '<strong>Gear:</strong> 10%+ MS boots, upgrade weaker dagger every 4–5 lvls (compare Total DPS), <strong>Cold Res</strong> for Act 1 boss.' }
+          ]
+        },
+        {
+          id: 'act2', title: 'Act 2', range: 'Lvl 17–32', min: 17, max: 32,
+          items: [
+            { id: 'c_a2_1', tag: 'skill', text: 'Lvl 22: Unlock <strong>Shadow Extraction + Whirling Blades</strong>.' },
+            { id: 'c_a2_2', tag: 'gear', text: 'Equip low-lvl <strong>Talisman on Weapon Set 2</strong> for <strong>Pounce</strong> (Mark + mobility) + <strong>Wing Blast</strong> (stun).' },
+            { id: 'c_a2_3', tag: 'trial', text: '<strong>Trial 1 (~Lvl 22 Sekhemas):</strong> <strong>Prospero\'s Blade</strong> (Trade rush for early coins) OR <strong>First Blood (Bloodstalker)</strong> if gear feels weak.' },
+            { id: 'c_a2_4', tag: 'tree', text: '<strong>Passive Phase 1 Finish:</strong> Cross Strike, Blade Flurry / Silent Shiv (verify 1.0 stat lines).' },
+            { id: 'c_a2_5', tag: 'gear', text: '<strong>Gear:</strong> Lvl 20–28 high-DPS dagger, 15%+ MS boots, 40%+ Light/Fire Res, 500+ Life+ES.' }
+          ]
+        },
+        {
+          id: 'act3', title: 'Act 3', range: 'Lvl 33–45', min: 33, max: 45,
+          items: [
+            { id: 'c_a3_1', tag: 'spirit', text: 'Lvl 26: <strong>Ignagduk Spirit</strong> (+30 &rarr; 60 total) &rarr; <strong>Grim Bargain (60 Spirit)</strong>; buy +30 Spirit chest/amulet to run alongside Ghost Dance.' },
+            { id: 'c_a3_2', tag: 'skill', text: 'Lvl 31: <strong>Duplicity</strong> (optional defensive counter).' },
+            { id: 'c_a3_3', tag: 'trial', text: '<strong>Trial 2 (~Lvl 38 Chaos):</strong> <strong>First Blood (Bloodstalker)</strong> [or Prospero\'s Blade if skipped].' },
+            { id: 'c_a3_4', tag: 'tree', text: '<strong>Passive Phase 2:</strong> Subterfuge Mask + high-ES Helmet, Spectral Ward + high-Evasion Chest, First Principle of the Hollow, First Teachings of the Keeper; hit <strong>28 Dex/Int</strong>.' },
+            { id: 'c_a3_5', tag: 'gear', text: '<strong>Gear:</strong> Swap to Evasion/ES bases for Ghost Dance, Lvl 36–40 local-crit daggers, 50%+ Ele Res, 900+ Life+ES.' }
+          ]
+        },
+        {
+          id: 'act4', title: 'Act 4', range: 'Lvl 46–51', min: 46, max: 51,
+          items: [
+            { id: 'c_a4_1', tag: 'gear', text: 'Hunt/buy <strong>Dual Phantom Kris daggers</strong> (~Lvl 47, <strong>+1 Shade Limit implicit each = +2 total</strong>).' },
+            { id: 'c_a4_2', tag: 'skill', text: '<strong>4-link Blade of Night &amp; Shadow Assault</strong>.' },
+            { id: 'c_a4_3', tag: 'tree', text: '<strong>Passive Phase 2&rarr;3 Transition:</strong> Beastial Skin (if high-Evasion chest); prep for <strong>51 Dex/Int</strong>.' },
+            { id: 'c_a4_4', tag: 'gear', text: '<strong>Gear:</strong> 20%+ MS boots, 60%+ Ele Res, 1,300+ Life+ES.' }
+          ]
+        },
+        {
+          id: 'act5', title: 'Act 5', range: 'Lvl 52–58', min: 52, max: 58,
+          items: [
+            { id: 'c_a5_1', tag: 'skill', text: 'Tier 13 Lvl 52 (51 Dex/Int): Unlock <strong>Nightmare + Eclipse</strong> (full boss burst online!).' },
+            { id: 'c_a5_2', tag: 'tree', text: '<strong>Passive Phase 3:</strong> New 1.0 green Shadow Shade/Darkness/Duration wheels + Push the Advantage + Overwhelming Strike + Falcon Technique.' },
+            { id: 'c_a5_3', tag: 'gear', text: 'Buy cheap placeholder <strong>Prospero\'s Coin</strong> if none dropped.' },
+            { id: 'c_a5_4', tag: 'gear', text: '<strong>Gear:</strong> Mandatory Lvl 52+ crit Phantom Kris upgrade, 65%+ Ele Res, 1,600+ Life+ES.' }
+          ]
+        },
+        {
+          id: 'act6', title: 'Act 6 & Early Maps', range: 'Lvl 59–65+', min: 59, max: 74,
+          items: [
+            { id: 'c_a6_1', tag: 'spirit', text: 'Final +40 Campaign Spirit (<strong>100 permanent cap</strong> &rarr; Ghost Dance 30 + Grim Bargain 60 = 90 Spirit clean).' },
+            { id: 'c_a6_2', tag: 'spirit', text: 'Run <strong>Wind Dancer (30 Spirit &rarr; 120 total, only +20 Spirit on gear)</strong> instead of Cloak of Darkness early.' },
+            { id: 'c_a6_3', tag: 'trial', text: '<strong>Trial 3 (6/8 pts, Area Lvl 60+ Sekhemas / 65+ Chaos):</strong> <strong>Reaper\'s Touch</strong> (BUFFED in 1.0: triggers on Rares AND Uniques, 15% more dmg vs Uniques) OR <strong>Pivot to Infiltrator</strong>.' },
+            { id: 'c_a6_4', tag: 'gear', text: '<strong>Gear:</strong> Capped 75% Ele Res (post -60% penalty), 25–30% MS boots, 2,000+ Life+ES.' }
+          ]
+        },
+        {
+          id: 'endgame', title: 'Yellow Maps & Endgame (T6–T15+)', range: 'Lvl 75+', min: 75, max: 100,
+          items: [
+            { id: 'c_eg_1', tag: 'gear', text: '<strong>Coward\'s Legacy Low-Life Swap:</strong> Always Low Life + 5% MS + Despair &rarr; negate 100% with <strong>The Hollowkeeper (50%) + Craiceann\'s Rune of Warding (50%)</strong>.' },
+            { id: 'c_eg_2', tag: 'spirit', text: 'Swap Wind Dancer to <strong>Dire Strike I + II (60 Spirit = 150 total via Solar Amulet)</strong>; allocate <strong>Killer Instinct</strong> (test 100% Full+Low Life stack live!).' },
+            { id: 'c_eg_3', tag: 'trial', text: '<strong>Trial 4 (8/8 pts):</strong> <strong>Soul Collector</strong> (15% more Def, 8% Skill Speed, Intimidate 10% more Dmg at 400 kills — drop Dark Fortune).' },
+            { id: 'c_eg_4', tag: 'gear', text: '<strong>Endgame Upgrades:</strong> Nightwalker boots (+2 Shade Limit), Dual +1 Shade Limit Prospero\'s Coins, 3–4 Notable Jewel Sockets, Weapon Set 2 Talisman Stun/Mark nodes.' }
+          ]
+        }
+      ];
+
+      const SEARCH_CHIPS = [
+        'Shade', 'Darkness', 'Stealth', 'Ambush', 'Dagger', 'Dual Wielding', 'Critical Damage',
+        'Cooldown', 'Duration', 'Hollowkeeper', 'Killer Instinct', 'Subterfuge Mask', 'Spectral Ward', 'Curse'
+      ];
+
+      const TREE_PHASES = [
+        {
+          id: 'tp1', title: 'Phase 1: Acts 1–2 (Pts 1–28) — Shadow Start, Dual-Wield & Speed', min: 1, max: 32,
+          items: [
+            { id: 't_1_1', badge: '1.0 Green New', bClass: 'badge-green', text: '<strong>Shadow-Start Cooldown Recovery Lane:</strong> 15% CDR for Shroud/Bloodstalker — select Shadow class!' },
+            { id: 't_1_2', badge: 'Verified 1.0', bClass: 'badge-cyan', text: '<strong>Cross Strike:</strong> 20% Accuracy, 3% Move Speed while Dual Wielding &bull; <em>Anoint: Guilt + Greed + Envy</em>' },
+            { id: 't_1_3', badge: 'Verify 1.0 Crit Rework', bClass: 'badge-gold', text: '<strong>Blade Flurry:</strong> 6% Attack Speed while Dual Wielding; old 15% Crit Chance may be reworked in 1.0 &bull; <em>Anoint: Envy + Envy + Despair</em>' },
+            { id: 't_1_4', badge: 'Verify 1.0 Crit Rework', bClass: 'badge-gold', text: '<strong>Silent Shiv:</strong> 5% Attack Speed with Daggers; verify if old 15% Dagger Crit Chance survived 1.0.' },
+            { id: 't_1_5', badge: 'Verify 1.0 Crit Rework', bClass: 'badge-gold', text: '<strong>Leaping Ambush:</strong> Old 50% Crit vs Full Life — skip if stripped in 1.0; rely on Find Weakness support &bull; <em>Anoint: Despair + Guilt + Guilt</em>' }
+          ]
+        },
+        {
+          id: 'tp2', title: 'Phase 2: Acts 3–4 (Pts 29–52) — Hybrid Evasion/ES Trinity (Feeds Ghost Dance)', min: 33, max: 51,
+          items: [
+            { id: 't_2_1', badge: 'Verified 1.0 — Core', bClass: 'badge-cyan', text: '<strong>Subterfuge Mask:</strong> +1 Evasion per 1 ES on Helmet &rarr; wear high pure-ES Helmet! &bull; <em>Anoint: Ire + Suffering + Paranoia</em>' },
+            { id: 't_2_2', badge: 'Verified 1.0 — Core', bClass: 'badge-cyan', text: '<strong>Spectral Ward:</strong> +1 Max ES per 12 Evasion on Body Armour &rarr; wear high pure-Evasion Chest! &bull; <em>Anoint: Envy + Fear + Suffering</em>' },
+            { id: 't_2_3', badge: 'Verified 1.0', bClass: 'badge-cyan', text: '<strong>Beastial Skin:</strong> 100% increased Evasion from Body Armour &rarr; double-dips into Spectral Ward + Ghost Dance! &bull; <em>Anoint: Greed + Disgust + Envy</em>' },
+            { id: 't_2_4', badge: 'Verified 1.0 — Prereq', bClass: 'badge-purple', text: '<strong>First Principle of the Hollow:</strong> 20% Evasion, 20% Max ES, +5% Cold/Light Res — unlocks The Hollowkeeper.' },
+            { id: 't_2_5', badge: 'Verified 1.0 — Prereq', bClass: 'badge-purple', text: '<strong>First Teachings of the Keeper:</strong> Deflection = 8% Evasion, 10% faster ES recharge, +5% Fire/Chaos Res — unlocks The Hollowkeeper.' },
+            { id: 't_2_6', badge: 'Optional Backup', bClass: 'badge-neutral', text: '<strong>Shadow Dancing / Inner Faith:</strong> Inner Faith (20% Eva/ES + 25% reduced Curse effect); Shadow Dancing (40% Eva if hit recently + 40% faster ES recharge).' }
+          ]
+        },
+        {
+          id: 'tp3', title: 'Phase 3: Acts 5–6 (Pts 53–72) — New 1.0 Shadow Clusters & Crit Multiplier', min: 52, max: 68,
+          items: [
+            { id: 't_3_1', badge: '1.0 Green New', bClass: 'badge-green', text: '<strong>New 1.0 Shadow Shade / Darkness / Stealth / Duration Wheels:</strong> Use Diff Tool &rarr; grab all green nodes extending Shade duration &gt;6s, Shade dmg, Max Darkness, Ambush dmg.' },
+            { id: 't_3_2', badge: 'Verified 1.0 — Core', bClass: 'badge-cyan', text: '<strong>Push the Advantage:</strong> 40% increased Critical Damage Bonus with 1H Melee Weapons &bull; <em>Anoint: Fear + Ire + Disgust</em>' },
+            { id: 't_3_3', badge: 'Verify 1.0 Crit Rework', bClass: 'badge-gold', text: '<strong>Overwhelming Strike:</strong> 20% Crit Damage Bonus + 20% more Stun Buildup with Crits; check if 15% Crit Chance was reworked &bull; <em>Anoint: Despair + Envy + Disgust</em>' },
+            { id: 't_3_4', badge: 'Verified 1.0', bClass: 'badge-cyan', text: '<strong>Falcon Technique:</strong> 1% increased Attack Speed per 25 Dexterity — huge once Dex &gt;150 &bull; <em>Anoint: Suffering + Suffering + Despair</em>' }
+          ]
+        },
+        {
+          id: 'tp4', title: 'Phase 4: Yellow Maps (Pts 73–88) — Coward\'s Legacy Low-Life Respec', min: 69, max: 84,
+          items: [
+            { id: 't_4_1', badge: 'Hidden Node — Core', bClass: 'badge-purple', text: '<strong>The Hollowkeeper:</strong> 1 pt once both prereqs allocated: 50% reduced Curse effect + 35% reduced Non-Damaging Ailments &rarr; pair with Craiceann\'s Rune of Warding for 100% Curse Immunity!' },
+            { id: 't_4_2', badge: 'Verified 1.0 — Core', bClass: 'badge-cyan', text: '<strong>Killer Instinct:</strong> 40% Attack Dmg on Full Life + 60% Attack Dmg on Low Life &rarr; test 100% double-dip with Coward\'s Legacy live! &bull; <em>Anoint: Greed + Paranoia + Greed</em>' }
+          ]
+        },
+        {
+          id: 'tp5', title: 'Phase 5: Endgame (Pts 89–100+) — 1.0 Notable Jewel Sockets & 24 Weapon Set Points', min: 85, max: 100,
+          items: [
+            { id: 't_5_1', badge: '1.0 Rule', bClass: 'badge-crimson', text: '<strong>Notable Jewel Sockets (3–4 Sockets):</strong> Only take sockets behind already-allocated Evasion/ES, Dagger, or Crit clusters; pure-ES wheels have NO jewel sockets in 1.0; avoid Time-Lost radius jewels early due to 30% radius nerf.' },
+            { id: 't_5_2', badge: '1.0 Rule', bClass: 'badge-crimson', text: '<strong>Weapon Set 1 vs Set 2 (24 Dual-Spec Cap):</strong> NEVER put Weapon Set points on paths leading to Jewel Sockets! Set 1 Daggers = AoE/Shade Clear; Set 2 Talisman Pounce/Wing Blast = Stun Buildup / Mark / Boss Dmg.' }
+          ]
+        }
+      ];
+
+      const TREE_URL_SLOTS = [
+        { key: 'act12', label: 'Acts 1–2 (Pts 1–28)' },
+        { key: 'act34', label: 'Acts 3–4 (Pts 29–52)' },
+        { key: 'act56', label: 'Acts 5–6 (Pts 53–72)' },
+        { key: 'yellowMaps', label: 'Yellow Maps — Coward\'s Legacy' },
+        { key: 'endgame', label: 'Endgame — Shade Stacker' }
+      ];
+
+      const SKILL_CARDS = [
+        {
+          id: 'sk1', name: 'Blade of Night', badge: 'Clear & Darkness — 4L / 5L', bClass: 'badge-purple',
+          note: null,
+          links: 'Find Weakness + Magnified Area I/II + Rapid Attacks I/II + Close Combat I/II + [5L: Abundant Remnants I/II or Supercritical]'
+        },
+        {
+          id: 'sk2', name: 'Shadow Assault', badge: 'Boss & Shade Generator — 5L / 6L', bClass: 'badge-crimson',
+          note: 'LAUNCH TEST: Swap to Ancestral Crescendo in maps & verify if 2 Ancestors spawn extra Shades!', noteClass: 'callout-gold',
+          links: 'Crescendo I/II (Test Ancestral Crescendo) + Rapid Attacks I/II + Close Combat I/II + Volatile Shades + [5L/6L: Elemental Armament I/II or Heft + Vampirism / Execute I-III]'
+        },
+        {
+          id: 'sk3', name: 'Nightmare (Lvl 52)', badge: 'Boss Burst — 4L / 5L', bClass: 'badge-crimson',
+          note: 'Verify Shade Whip tags on Day 1; fallback: Beguiling Shades / Execute.', noteClass: 'callout-purple',
+          links: 'Prolonged Duration I/II + Volatile Shades + Rapid Attacks I/II + Close Combat I/II or Supercritical'
+        },
+        {
+          id: 'sk4', name: 'Eclipse (Lvl 52)', badge: 'Glory Window — 2L / 3L', bClass: 'badge-purple',
+          note: null,
+          links: 'Prolonged Duration I/II + Efficiency I/II + [Optional: Cooldown Recovery I/II or Glorious Carnage]'
+        },
+        {
+          id: 'sk5', name: 'Shroud', badge: 'Stealth & Darkness — 2L / 3L', bClass: 'badge-green',
+          note: 'Conceal grants +10 Darkness on entering Stealth!', noteClass: 'callout-green',
+          links: 'Conceal (+10 Darkness on Stealth) + Cooldown Recovery I/II'
+        },
+        {
+          id: 'sk6', name: 'Ghost Dance (30 Spirit)', badge: 'Core Defense — 2L', bClass: 'badge-cyan',
+          note: 'WARNING: Never socket Compressed Duration — reworked in 1.0! Use Cooldown Recovery I/II ONLY.', noteClass: 'callout-crimson',
+          links: 'Cooldown Recovery I/II ONLY'
+        },
+        {
+          id: 'sk7', name: 'Weapon Set 2 (Low-Lvl Talisman)', badge: 'Mobility & Heavy Stun', bClass: 'badge-gold',
+          note: 'Pair with Weapon Set 2 passive points (Stun Buildup / Mark Effect).', noteClass: 'callout-gold',
+          links: 'Pounce (Mobility + Mark) + Wing Blast (Boss Heavy Stun buildup)'
+        }
+      ];
+
+      const TRADE_FILTERS = [
+        {
+          id: 'tf1', title: '1. Early Campaign Daggers (Lvl 20–45)', badge: '1.60+ APS / 16.5%+ Crit',
+          bullets: ['<strong>Category:</strong> Dagger &bull; <strong>APS:</strong> 1.60+ &bull; <strong>Local Crit:</strong> 16.5%+', '<strong>Sort:</strong> Total DPS descending', '<em>Tip:</em> Buy cheap high-Ele + Crit daggers early, skip Brutality.'],
+          copy: 'PoE2 1.0 Campaign Dagger (Lvl 20-45) | Dagger | APS >= 1.60 | Local Crit >= 16.5% | Sort Total DPS (buy cheap Ele+Crit, skip Brutality)'
+        },
+        {
+          id: 'tf2', title: '2. Dual Phantom Kris (Lvl 47+ / Maps)', badge: '+1 Shade Limit Implicit',
+          bullets: ['<strong>Base:</strong> Phantom Kris (+1 Shade Limit implicit)', '<strong>APS:</strong> 1.60+ &bull; <strong>Local Crit:</strong> 18%+', '<strong>Count 2:</strong> +Melee Skills / Attack Speed / Crit Dmg / Total DPS'],
+          copy: 'PoE2 1.0 Phantom Kris | Base: Phantom Kris (+1 Shade Limit) | APS >= 1.60 | Local Crit >= 18% | +Melee Skills / AS / Crit Dmg / Total DPS'
+        },
+        {
+          id: 'tf3', title: '3. Solar Amulet (+20 -> +50 Spirit)', badge: '+15 Spirit Implicit',
+          bullets: ['<strong>Base:</strong> Solar Amulet (+15 implicit)', '<strong>Spirit:</strong> Min 20 (Early 120) or Min 50 (150 Dire Strike)', '<strong>Count 2:</strong> Life / ES / Ele Res / Dex-Int / +Melee'],
+          copy: 'PoE2 1.0 Solar Amulet | Min 20 Spirit (Early 120) or Min 50 Spirit (150 Dire Strike) | Count 2: Life / ES / Ele Res / Dex-Int / +Melee'
+        },
+        {
+          id: 'tf4', title: '4. High-Evasion Body Armour', badge: 'Spectral Ward + Beastial Skin',
+          bullets: ['<strong>Pure Evasion:</strong> 500–1000+ for maps', '<strong>Stats:</strong> Life + Res + optional +30 Spirit prefix', '<em>Note:</em> Keep open socket for <strong>Craiceann\'s Rune of Warding</strong>.'],
+          copy: 'PoE2 1.0 High-Evasion Chest | Pure Evasion >= 500-1000 | Life + Ele Res + optional +30 Spirit | Socket Craiceann\'s Rune of Warding'
+        },
+        {
+          id: 'tf5', title: '5. High-ES Helmet (Subterfuge Mask)', badge: '200–400+ Pure ES',
+          bullets: ['<strong>Pure Energy Shield:</strong> 200–400+ ES', '<strong>Stats:</strong> Life / Res / Crit', '<em>Synergy:</em> Feeds Subterfuge Mask Evasion + Ghost Dance!'],
+          copy: 'PoE2 1.0 High-ES Helmet | Pure ES >= 200-400 | Life / Ele Res / Crit | Feeds Subterfuge Mask Evasion + Ghost Dance'
+        },
+        {
+          id: 'tf6', title: '6. Coward\'s Legacy Belt (1.0 Rework)', badge: 'Buy Early Day 1',
+          bullets: ['Buy early Day 1 if cheap before Low-Life builds hit yellow maps.', 'Verify 1.0 <code>"count as on Low Life"</code> line.'],
+          copy: 'PoE2 1.0 Coward\'s Legacy Belt | Buy early Day 1 before yellow-map hype | Verify 1.0 "count as on Low Life" line'
+        },
+        {
+          id: 'tf7', title: '7. Nightwalker Unique Boots', badge: '+2 Shade Limit',
+          bullets: ['<strong>Stats:</strong> +2 Shade Limit + Shadowstep Blink', 'Buy once Elemental Res is capped on rings/chest/amulet.'],
+          copy: 'PoE2 1.0 Nightwalker Unique Boots (+2 Shade Limit) | Buy once Ele Res is capped on rings/chest/amulet'
+        }
+      ];
+
+      const PIVOT_CHECKS = [
+        { id: 'pv1', text: 'Are Prospero\'s Coins tradeable on the live trade site?' },
+        { id: 'pv2', text: 'Are boss coin drop rates consistent enough for trade income?' },
+        { id: 'pv3', text: 'Does Evasion/ES + Subterfuge Mask / Spectral Ward feel tanky in T6–T10?' },
+        { id: 'pv4', text: 'Is Nightmare + Eclipse melting map bosses cleanly?' },
+        { id: 'pv5', text: 'Are +1 Shade Limit coins reasonably priced on trade?' }
+      ];
+
+      const DEFAULT_V5_PRESETS = [
+        {
+          key: 'act1', title: 'Act 1 (Lvl 1–16)', matchers: ['act1', 'g1', 'clearfell', 'town1', 'freythorn'],
+          text: 'TRICK: 1st Dagger (DO NOT equip) -> Restart Checkpoint -> 2nd Dagger -> Dual Wield! (Darkness = 2% more dmg/stack, cap 30).\nSKILLS: Shroud + Conceal (+10 Darkness), EK, Viper Strike -> Blade of Night (Lvl 6) -> Shadow Assault + Whispers (Lvl 14).\nSPIRIT (Lvl 10 King in the Mists): Ghost Dance (30) + Cooldown Recovery I ONLY.\nTREE (Phase 1): Shadow-start 15% CDR + Cross Strike + Dagger dmg/speed. GEAR: 10%+ MS boots, Cold Res for Act 1 boss.'
+        },
+        {
+          key: 'act2', title: 'Act 2 (Lvl 17–32)', matchers: ['act2', 'g2', 'ardura', 'caravan', 'sekhema', 'town2'],
+          text: 'SKILLS: Lvl 22 Shadow Extraction + Whirling Blades. Set 2 Low-Lvl Talisman -> Pounce (Mark+mobility) + Wing Blast (stun).\nTRIAL 1 (~Lvl 22 Sekhemas): Prospero\'s Blade (Trade rush for coins) OR First Blood (Bloodstalker) if weak.\nTREE (Phase 1 finish): Cross Strike, Blade Flurry / Silent Shiv (verify 1.0 crit lines).\nGEAR: Lvl 20-28 high-DPS dagger (1.60+ APS, 16.5%+ crit, cheap Ele+Crit), 15%+ MS boots, 40%+ Light/Fire Res, 500+ Life+ES.'
+        },
+        {
+          key: 'act3', title: 'Act 3 (Lvl 33–45)', matchers: ['act3', 'g3', 'ziggurat', 'azak', 'chaos', 'town3'],
+          text: 'SPIRIT (Lvl 26 Ignagduk = 60): Grim Bargain (60 Spirit) — buy +30 Spirit chest/amulet to run alongside Ghost Dance.\nTRIAL 2 (~Lvl 38 Chaos): First Blood (Bloodstalker) [or Prospero\'s Blade if skipped]. Optional Lvl 31 Duplicity.\nTREE (Phase 2): Subterfuge Mask (+high-ES Helm) + Spectral Ward (+high-Evasion Chest) + First Principle of the Hollow + First Teachings of the Keeper (28 Dex/Int).\nGEAR: Swap to Eva/ES bases, Lvl 36-40 local-crit daggers, 50%+ Ele Res, 900+ Life+ES. TRAP: NEVER Embrace the Night!'
+        },
+        {
+          key: 'act4', title: 'Act 4 (Lvl 46–51)', matchers: ['act4', 'g4', 'kingsmarch', 'island', 'town4'],
+          text: 'DAGGERS: Hunt/buy Dual Phantom Kris (~Lvl 47, +1 Shade Limit implicit each = +2 total; Base Shade Limit = 3).\nLINKS: 4-link Blade of Night (Find Weakness + Magnified Area + Rapid Attacks + Close Combat) & Shadow Assault (Crescendo + Rapid Attacks + Close Combat + Volatile Shades).\nTREE (Phase 2->3): Beastial Skin (100% Evasion from Chest -> double-dips Spectral Ward + Ghost Dance). Prep 51 Dex/Int.\nGEAR: 20%+ MS boots, 60%+ Ele Res, 1,300+ Life+ES.'
+        },
+        {
+          key: 'act5', title: 'Act 5 (Lvl 52–58)', matchers: ['act5', 'g5', 'town5'],
+          text: 'TIER 13 (Lvl 52, 51 Dex/Int): Unlock NIGHTMARE (Prolonged Duration + Volatile Shades + Rapid Attacks + Close Combat) + ECLIPSE (Prolonged Duration + Efficiency).\nTREE (Phase 3): 1.0 Green Shadow Shade/Darkness/Duration wheels + Push the Advantage + Overwhelming Strike + Falcon Technique.\nGEAR: Mandatory Lvl 52+ crit Phantom Kris upgrade, cheap placeholder Prospero\'s Coin, 65%+ Ele Res, 1,600+ Life+ES.'
+        },
+        {
+          key: 'act6', title: 'Act 6 & Early Maps (Lvl 59–65+)', matchers: ['act6', 'g6', 'town6'],
+          text: 'SPIRIT: Final +40 Campaign Spirit (100 cap -> GD 30 + Grim 60 = 90 clean). Run Wind Dancer (30 -> 120 total w/ +20 gear Spirit) instead of Cloak of Darkness early.\nTRIAL 3 (6/8 pts, Lvl 60+ Sekhemas / 65+ Chaos): Reaper\'s Touch (BUFFED 1.0: triggers on Rares AND Uniques, 15% more dmg vs Uniques) OR Pivot to Infiltrator here.\nGEAR: Capped 75% Ele Res (post -60% penalty), 25-30% MS boots, 2,000+ Life+ES.'
+        },
+        {
+          key: 'maps', title: 'Yellow Maps & Endgame (T6–T15+)', matchers: ['map', 'atlas', 'endgame', 'hideout'],
+          text: 'COWARD\'S LEGACY SWAP: Always Low Life + 5% MS + Despair -> 100% Curse Immunity via The Hollowkeeper (50%) + Craiceann\'s Rune of Warding (50%) -> Dire Strike I+II (150 Spirit via Solar Amulet) + Killer Instinct (test 100% stack live!). NEVER take Pain Attunement!\nTRIAL 4 (8/8): Soul Collector (15% more Def, 8% Speed, Intimidate 10% more Dmg — drop Dark Fortune).\nENDGAME: Nightwalker (+2 Shade), Dual +1 Shade Coins, 3-4 Notable Jewel Sockets (NO pure-ES sockets; NO Weapon Set points on jewel paths), Set 2 Talisman Stun/Mark.'
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         STATE & MIGRATION (SUPPORTS V3/V4 IMPORTS)
+         ---------------------------------------------------------------------- */
+      function getDefaultState() {
+        const urls = {};
+        TREE_URL_SLOTS.forEach(s => { urls[s.key] = DEFAULT_TREE_URL; });
+        return {
+          version: 5,
+          level: 1,
+          activeTab: 'campaign',
+          activeSubTab: 'share',
+          checks: {},
+          collapsedActs: {},
+          treeUrls: urls,
+          customNotables: [],
+          shades: { tree: 2, dualKris: false, nightwalker: false, coins: 0 },
+          curse: { belt: false, hollow: false, rune: false, innerFaith: false },
+          spirit: {
+            campaign: 30, gear: 0, extra: 0, maxDarkness: 30,
+            gems: { gd: true, grim: false, wd: false, cloak: false, dire1: false, dire2: false }
+          },
+          coins: [],
+          pivotChecks: { pv1: true, pv2: true, pv3: true, pv4: true, pv5: false },
+          scratchpad: '',
+          scratchpadSavedAt: '',
+          overlayPresets: DEFAULT_V5_PRESETS.map(p => ({ ...p })),
+          overlay: {
+            seedRaw: '', prefix: 'exile-guide:1:', isBase64Url: false, compression: 'gzip',
+            guideName: 'PoE 2 1.0 Shadow Assassin v5 (Trade)',
+            guideObj: null,
+            schema: { field: 'notes', type: 'string', textKey: null, sampleItem: null },
+            areaMappings: {}
+          }
+        };
+      }
+
+      function migrateAndMerge(rawObj) {
+        const d = getDefaultState();
+        if (!rawObj || typeof rawObj !== 'object') return d;
+        const p = rawObj;
+
+        // Migrate v3/v4 shades if present
+        const migratedShades = { ...d.shades };
+        if (p.shades) {
+          if (typeof p.shades.tree === 'number') migratedShades.tree = p.shades.tree;
+          if (typeof p.shades.dualKris === 'boolean') migratedShades.dualKris = p.shades.dualKris;
+          else if (p.shades.krisMH || p.shades.krisOH) migratedShades.dualKris = true;
+          if (typeof p.shades.nightwalker === 'boolean') migratedShades.nightwalker = p.shades.nightwalker;
+          if (typeof p.shades.coins === 'number') migratedShades.coins = p.shades.coins;
+          else if (p.shades.coin1 || p.shades.coin2) migratedShades.coins = (p.shades.coin1 ? 1 : 0) + (p.shades.coin2 ? 1 : 0);
+        }
+
+        // Migrate v3/v4 curse if present
+        const migratedCurse = { ...d.curse };
+        if (p.curse) {
+          migratedCurse.belt = !!p.curse.belt;
+          migratedCurse.hollow = !!(p.curse.hollow || p.curse.hollowkeeper);
+          migratedCurse.rune = !!p.curse.rune;
+          migratedCurse.innerFaith = !!p.curse.innerFaith;
+        }
+
+        // Migrate v3/v4 spirit gems
+        const migratedGems = { ...d.spirit.gems };
+        if (p.spirit && p.spirit.gems) {
+          const g = p.spirit.gems;
+          migratedGems.gd = !!(g.gd !== undefined ? g.gd : g.ghostDance);
+          migratedGems.grim = !!(g.grim !== undefined ? g.grim : g.grimBargain);
+          migratedGems.wd = !!(g.wd !== undefined ? g.wd : g.windDancer);
+          migratedGems.cloak = !!g.cloak;
+          migratedGems.dire1 = !!g.dire1;
+          migratedGems.dire2 = !!g.dire2;
+        }
+
+        return {
+          ...d,
+          level: Number(p.level) || 1,
+          activeTab: p.activeTab || 'campaign',
+          activeSubTab: p.activeSubTab || 'share',
+          checks: { ...d.checks, ...(p.checks || {}) },
+          collapsedActs: { ...d.collapsedActs, ...(p.collapsedActs || {}) },
+          treeUrls: { ...d.treeUrls, ...(p.treeUrls || {}) },
+          customNotables: Array.isArray(p.customNotables) ? p.customNotables : [],
+          shades: migratedShades,
+          curse: migratedCurse,
+          spirit: {
+            campaign: Number(p.spirit && p.spirit.campaign) || 30,
+            gear: Number(p.spirit && p.spirit.gear) || 0,
+            extra: Number(p.spirit && p.spirit.extra) || 0,
+            maxDarkness: Number(p.spirit && p.spirit.maxDarkness) || 30,
+            gems: migratedGems
+          },
+          coins: Array.isArray(p.coins) ? p.coins : [],
+          pivotChecks: p.pivotChecks ? { ...d.pivotChecks, ...p.pivotChecks } : d.pivotChecks,
+          scratchpad: p.scratchpad || '',
+          scratchpadSavedAt: p.scratchpadSavedAt || '',
+          overlayPresets: Array.isArray(p.overlayPresets) && p.overlayPresets.length === DEFAULT_V5_PRESETS.length && p.version === 5
+            ? p.overlayPresets
+            : d.overlayPresets,
+          overlay: { ...d.overlay, ...(p.overlay || {}), areaMappings: { ...((p.overlay && p.overlay.areaMappings) || {}) } }
+        };
+      }
+
+      let state = (() => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? migrateAndMerge(JSON.parse(raw)) : getDefaultState();
+        } catch (_) {
+          return getDefaultState();
+        }
+      })();
+
+      let toastTimer = null;
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function showToast(msg, isError = false) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.toggle('error', isError);
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function copyToClipboard(text, msg = 'Copied to clipboard!') {
+        if (!text) { showToast('Nothing to copy.', true); return; }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(msg);
+        } catch (err) {
+          showToast('Copy failed — please select and copy manually.', true);
+        }
+        document.body.removeChild(ta);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      /* ----------------------------------------------------------------------
+         RENDERING: TAB 1 (CAMPAIGN) & TAB 2 (1.0 PASSIVE TREE)
+         ---------------------------------------------------------------------- */
+      function tagHtml(tag) {
+        const map = {
+          skill: '<span class="tag tag-skill">Skill</span>',
+          trial: '<span class="tag tag-trial">Trial</span>',
+          spirit: '<span class="tag tag-spirit">Spirit</span>',
+          gear: '<span class="tag tag-gear">Gear</span>',
+          tree: '<span class="tag tag-tree">Tree</span>'
+        };
+        return map[tag] || '';
+      }
+
+      function renderCampaign() {
+        const cont = document.getElementById('campaignContainer');
+        cont.innerHTML = '';
+        const lvl = Number(state.level) || 1;
+
+        CAMPAIGN_ACTS.forEach(act => {
+          const done = act.items.filter(i => state.checks[i.id]).length;
+          const total = act.items.length;
+          const isCurrent = lvl >= act.min && lvl <= act.max;
+          const isCollapsed = !!state.collapsedActs[act.id];
+
+          const card = document.createElement('div');
+          card.className = 'card' + (isCurrent ? ' highlight-current' : '') + (isCollapsed ? ' collapsed' : '');
+
+          const header = document.createElement('div');
+          header.className = 'card-header collapsible';
+          header.innerHTML = `
+            <h3 class="card-title">
+              <span class="chevron">&#9660;</span>
+              <span>${act.title}</span>
+              <span class="badge ${isCurrent ? 'badge-gold' : 'badge-neutral'}">${act.range}</span>
+              ${isCurrent ? '<span class="badge badge-gold">Active</span>' : ''}
+            </h3>
+            <span class="badge ${done === total ? 'badge-green' : 'badge-purple'}">${done} / ${total}</span>
+          `;
+          header.addEventListener('click', () => {
+            state.collapsedActs[act.id] = !state.collapsedActs[act.id];
+            card.classList.toggle('collapsed', state.collapsedActs[act.id]);
+            saveState();
+          });
+
+          const body = document.createElement('div');
+          body.className = 'card-body';
+          const ul = document.createElement('ul');
+          ul.className = 'checklist';
+          act.items.forEach(item => {
+            const checked = !!state.checks[item.id];
+            const li = document.createElement('li');
+            li.innerHTML = `
+              <label class="check-item ${checked ? 'checked' : ''}">
+                <input type="checkbox" data-check-id="${item.id}" ${checked ? 'checked' : ''} />
+                <span class="check-text">${tagHtml(item.tag)}${item.text}</span>
+              </label>
+            `;
+            ul.appendChild(li);
+          });
+          body.appendChild(ul);
+          card.appendChild(header);
+          card.appendChild(body);
+          cont.appendChild(card);
+        });
+      }
+
+      function renderTreeTab() {
+        // Chips
+        document.getElementById('searchChipsContainer').innerHTML = SEARCH_CHIPS.map(term =>
+          `<button class="search-chip" type="button" data-search-chip="${escapeHtml(term)}">${escapeHtml(term)}</button>`
+        ).join('');
+
+        // 5-Phase Blueprint (auto-highlighted by Current Level)
+        const lvl = Number(state.level) || 1;
+        const phasesCont = document.getElementById('treePhasesContainer');
+        phasesCont.innerHTML = '';
+
+        TREE_PHASES.forEach(ph => {
+          const isCurrent = lvl >= ph.min && lvl <= ph.max;
+          const done = ph.items.filter(i => state.checks[i.id]).length;
+          const card = document.createElement('div');
+          card.className = 'card' + (isCurrent ? ' highlight-current' : '');
+          card.innerHTML = `
+            <div class="card-header">
+              <h3 class="card-title">
+                <span>${ph.title}</span>
+                ${isCurrent ? '<span class="badge badge-gold">Active Phase</span>' : ''}
+              </h3>
+              <span class="badge ${done === ph.items.length ? 'badge-green' : 'badge-purple'}">${done} / ${ph.items.length}</span>
+            </div>
+            <div class="card-body">
+              <ul class="checklist">
+                ${ph.items.map(item => {
+                  const checked = !!state.checks[item.id];
+                  return `
+                    <li>
+                      <label class="check-item ${checked ? 'checked' : ''}">
+                        <input type="checkbox" data-check-id="${item.id}" ${checked ? 'checked' : ''} />
+                        <span class="check-text">
+                          <span class="badge ${item.bClass}" style="margin-right:6px;">${item.badge}</span>
+                          ${item.text}
+                        </span>
+                      </label>
+                    </li>
+                  `;
+                }).join('')}
+              </ul>
+            </div>
+          `;
+          phasesCont.appendChild(card);
+        });
+
+        // Phased URLs
+        const urlCont = document.getElementById('treeUrlsContainer');
+        urlCont.innerHTML = TREE_URL_SLOTS.map(slot => {
+          const val = state.treeUrls[slot.key] || DEFAULT_TREE_URL;
+          return `
+            <div class="url-row">
+              <span class="url-row-label">${escapeHtml(slot.label)}</span>
+              <input type="url" class="input-ctrl" data-tree-url="${slot.key}" value="${escapeHtml(val)}" />
+              <button class="btn btn-sm btn-green" type="button" data-save-tree="${slot.key}">Save</button>
+              <button class="btn btn-sm btn-purple" type="button" data-open-tree="${slot.key}">Open Tree</button>
+              <button class="btn btn-sm btn-gold-soft" type="button" data-copy-tree="${slot.key}">Copy URL</button>
+            </div>
+          `;
+        }).join('');
+
+        renderCustomNotables();
+      }
+
+      function renderCustomNotables() {
+        const tbody = document.getElementById('customNotablesBody');
+        document.getElementById('customNotablesCount').textContent = `${state.customNotables.length} Logged`;
+        if (state.customNotables.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" class="empty-state">No custom 1.0 notables logged yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = state.customNotables.map(cn => `
+          <tr>
+            <td><strong>${escapeHtml(cn.name)}</strong></td>
+            <td>${escapeHtml(cn.effect)}</td>
+            <td><button class="btn btn-sm btn-danger" type="button" data-del-cn="${cn.id}">Del</button></td>
+          </tr>
+        `).join('');
+      }
+
+      /* ----------------------------------------------------------------------
+         RENDERING: TAB 3 (SHADE ARMY, CURSE IMMUNITY, SPIRIT)
+         ---------------------------------------------------------------------- */
+      function syncTab3UI() {
+        document.getElementById('shadeTree').value = state.shades.tree;
+        document.getElementById('shadeCoins').value = String(state.shades.coins);
+        document.getElementById('shadeDualKris').checked = !!state.shades.dualKris;
+        document.getElementById('shadeNightwalker').checked = !!state.shades.nightwalker;
+
+        document.getElementById('curseBelt').checked = !!state.curse.belt;
+        document.getElementById('curseHollow').checked = !!state.curse.hollow;
+        document.getElementById('curseRune').checked = !!state.curse.rune;
+        document.getElementById('curseInnerFaith').checked = !!state.curse.innerFaith;
+
+        document.getElementById('spCampaign').value = String(state.spirit.campaign);
+        document.getElementById('spGear').value = state.spirit.gear;
+        document.getElementById('spExtra').value = state.spirit.extra;
+        document.getElementById('maxDarknessInput').value = state.spirit.maxDarkness;
+
+        document.getElementById('gemGD').checked = !!state.spirit.gems.gd;
+        document.getElementById('gemGrim').checked = !!state.spirit.gems.grim;
+        document.getElementById('gemWD').checked = !!state.spirit.gems.wd;
+        document.getElementById('gemCloak').checked = !!state.spirit.gems.cloak;
+        document.getElementById('gemDire1').checked = !!state.spirit.gems.dire1;
+        document.getElementById('gemDire2').checked = !!state.spirit.gems.dire2;
+
+        updateShadeCalc();
+        updateCurseCalc();
+        updateSpiritCalc();
+      }
+
+      function updateShadeCalc() {
+        const sh = state.shades;
+        const reg = 3 + (Number(sh.tree) || 0) + (sh.dualKris ? 2 : 0) + (sh.nightwalker ? 2 : 0) + (Number(sh.coins) || 0);
+        const total = reg * 2;
+        document.getElementById('shadeRegVal').textContent = reg;
+        document.getElementById('shadeNightVal').textContent = reg;
+        document.getElementById('shadeTotalVal').textContent = total;
+        document.getElementById('hudArmyBadge').textContent = `Army: ${reg} / ${total}`;
+        document.getElementById('shadeArmySummary').innerHTML =
+          `<strong>${reg} Regular Shades + ${reg} Nightmare Demon Shades = ${total} Total Active Army.</strong> All ${total} Shades count as your hits for <strong>Grim Bargain</strong> Darkness generation.`;
+      }
+
+      function updateCurseCalc() {
+        const pct = Math.min(100, (state.curse.hollow ? 50 : 0) + (state.curse.rune ? 50 : 0) + (state.curse.innerFaith ? 25 : 0));
+        const badge = document.getElementById('cursePctBadge');
+        const fill = document.getElementById('curseBarFill');
+        const banner = document.getElementById('curseBanner');
+
+        fill.style.width = `${pct}%`;
+        fill.classList.remove('over', 'warn');
+
+        if (pct >= 100) {
+          badge.className = 'badge badge-green'; badge.textContent = '100% Immune';
+        } else if (pct >= 50) {
+          badge.className = 'badge badge-gold'; badge.textContent = `${pct}% Reduced`; fill.classList.add('warn');
+        } else {
+          badge.className = 'badge badge-neutral'; badge.textContent = `${pct}% Reduced`;
+        }
+
+        if (state.curse.belt && pct < 100) {
+          banner.style.display = 'block';
+          banner.className = 'callout callout-crimson';
+          banner.innerHTML = '<strong>DESPAIR ACTIVE — DO NOT EQUIP BELT YET!</strong> Reach 100% Reduced Curse Effect (The Hollowkeeper + Craiceann\'s Rune of Warding) first.';
+        } else if (pct >= 100) {
+          banner.style.display = 'block';
+          banner.className = 'callout callout-green';
+          banner.innerHTML = '<strong>100% CURSE IMMUNE — SAFE TO RUN DIRE STRIKE I+II!</strong> Coward\'s Legacy downside is completely deleted.';
+        } else {
+          banner.style.display = 'none';
+        }
+      }
+
+      function updateSpiritCalc() {
+        const sp = state.spirit;
+        const avail = (Number(sp.campaign) || 0) + (Number(sp.gear) || 0);
+        const used =
+          (sp.gems.gd ? 30 : 0) + (sp.gems.grim ? 60 : 0) + (sp.gems.wd ? 30 : 0) +
+          (sp.gems.cloak ? 60 : 0) + (sp.gems.dire1 ? 30 : 0) + (sp.gems.dire2 ? 30 : 0) +
+          (Number(sp.extra) || 0);
+        const rem = avail - used;
+
+        document.getElementById('spAvailVal').textContent = avail;
+        document.getElementById('spUsedVal').textContent = used;
+        const remEl = document.getElementById('spRemVal');
+        remEl.textContent = rem >= 0 ? `+${rem}` : `${rem}`;
+        remEl.className = 'stat-val ' + (rem >= 0 ? 'val-ok' : 'val-bad');
+
+        const pct = avail > 0 ? Math.min(100, Math.round((used / avail) * 100)) : (used > 0 ? 100 : 0);
+        const fill = document.getElementById('spiritBarFill');
+        fill.style.width = `${pct}%`;
+        fill.classList.toggle('over', rem < 0);
+
+        const hBadge = document.getElementById('hudSpiritBadge');
+        hBadge.textContent = `Spirit: ${used} / ${avail}`;
+        hBadge.className = 'badge ' + (rem >= 0 ? 'badge-green' : 'badge-crimson');
+
+        const maxDark = Math.max(30, Number(sp.maxDarkness) || 30);
+        const guard = maxDark * 10;
+        const warn = maxDark < 45
+          ? '<span style="color:var(--crimson); font-weight:700;">Not worth 60 Spirit below 45+ Max Darkness</span> — stay on Wind Dancer (30) early and swap to Dire Strike I+II (60) with Coward\'s Legacy.'
+          : 'Decent Guard pool, though <strong>Dire Strike I+II (+120% inc dmg)</strong> still outperforms it in yellow maps.';
+        document.getElementById('guardEstimateOutput').innerHTML = `Estimated Guard: <strong>${guard}</strong> (${maxDark} &times; 10). ${warn}`;
+      }
+
+      /* ----------------------------------------------------------------------
+         RENDERING: TAB 4 (SKILLS), TAB 5 (TRADE & COINS), TAB 6 (PIVOT)
+         ---------------------------------------------------------------------- */
+      function renderSkills() {
+        document.getElementById('skillsContainer').innerHTML = SKILL_CARDS.map(s => `
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <h3 class="card-title">
+                <span>${s.name}</span>
+                <span class="badge ${s.bClass}">${s.badge}</span>
+              </h3>
+              <button class="btn btn-sm btn-gold-soft" type="button" data-copy-skill="${s.id}">Copy Links</button>
+            </div>
+            <div class="card-body">
+              ${s.note ? `<div class="callout ${s.noteClass}">${s.note}</div>` : ''}
+              <div style="font-family:var(--font-mono); font-size:0.81rem; color:var(--text-primary); background:var(--bg-input); padding:10px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">
+                ${escapeHtml(s.links)}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderTradeFilters() {
+        document.getElementById('tradeFiltersContainer').innerHTML = TRADE_FILTERS.map(tf => `
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <h3 class="card-title" style="font-size:0.9rem;">${tf.title}</h3>
+              <button class="btn btn-sm btn-gold-soft" type="button" data-copy-tf="${tf.id}">Copy Filter</button>
+            </div>
+            <div class="card-body">
+              <div style="margin-bottom:8px;"><span class="badge badge-neutral">${tf.badge}</span></div>
+              <ul class="filter-list">${tf.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderCoinLog() {
+        const tbody = document.getElementById('coinLogBody');
+        let netEx = 0, netDiv = 0;
+        state.coins.forEach(c => {
+          const amt = Number(c.amount) || 0;
+          if (c.action === 'Sold') { if (c.curr === 'Divine') netDiv += amt; else netEx += amt; }
+          else if (c.action === 'Bought') { if (c.curr === 'Divine') netDiv -= amt; else netEx -= amt; }
+        });
+        document.getElementById('netExaltVal').textContent = (netEx >= 0 ? '+' : '') + netEx;
+        document.getElementById('netDivineVal').textContent = (netDiv >= 0 ? '+' : '') + netDiv;
+        document.getElementById('totalCoinsBadge').textContent = `Logged: ${state.coins.length}`;
+
+        if (state.coins.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No Prospero\'s Coins logged yet.</td></tr>';
+          return;
+        }
+        const bMap = { Sold: 'badge-green', Bought: 'badge-crimson', Equipped: 'badge-purple' };
+        tbody.innerHTML = state.coins.map(c => `
+          <tr>
+            <td><strong>${escapeHtml(c.mods)}</strong></td>
+            <td style="color:var(--text-secondary);">${escapeHtml(c.boss || '-')}</td>
+            <td><span class="badge ${bMap[c.action] || 'badge-neutral'}">${escapeHtml(c.action)}</span></td>
+            <td style="font-family:var(--font-mono); font-weight:700;">${Number(c.amount) || 0} ${escapeHtml(c.curr)}</td>
+            <td><button class="btn btn-sm btn-danger" type="button" data-del-coin="${c.id}">Del</button></td>
+          </tr>
+        `).join('');
+      }
+
+      function renderPivot() {
+        document.getElementById('pivotChecksContainer').innerHTML = `
+          <ul class="checklist">
+            ${PIVOT_CHECKS.map(pc => {
+              const checked = !!state.pivotChecks[pc.id];
+              return `
+                <li>
+                  <label class="check-item ${checked ? 'checked' : ''}">
+                    <input type="checkbox" data-pivot-id="${pc.id}" ${checked ? 'checked' : ''} />
+                    <span class="check-text">${pc.text}</span>
+                  </label>
+                </li>
+              `;
+            }).join('')}
+          </ul>
+        `;
+        updatePivotVerdict();
+        document.getElementById('scratchpad').value = state.scratchpad || '';
+        document.getElementById('scratchpadSavedAt').textContent = state.scratchpadSavedAt ? `Saved ${state.scratchpadSavedAt}` : 'Auto-saves on type';
+      }
+
+      function updatePivotVerdict() {
+        const yesCount = PIVOT_CHECKS.filter(c => state.pivotChecks[c.id]).length;
+        const badge = document.getElementById('pivotVerdictBadge');
+        const box = document.getElementById('pivotVerdictBox');
+        if (yesCount >= 3) {
+          badge.className = 'badge badge-green'; badge.textContent = 'STAY ASSASSIN';
+          box.className = 'callout callout-green';
+          box.innerHTML = `<strong>STAY ASSASSIN — Print Coins &amp; Scale Shades</strong> (${yesCount}/5 checks green). Take <strong>Reaper's Touch</strong> at Trial 3 and push Coward's Legacy + Soul Collector.`;
+        } else {
+          badge.className = 'badge badge-crimson'; badge.textContent = 'PIVOT TO INFILTRATOR';
+          box.className = 'callout callout-crimson';
+          box.innerHTML = `<strong>PIVOT TO INFILTRATOR AT TRIAL 3 — Save Extra Trial Runs</strong> (${yesCount}/5 checks green). Respec with Gold in the Trial 3 reward room.`;
+        }
+      }
+
+      function updateGlobalProgress() {
+        const campIds = []; CAMPAIGN_ACTS.forEach(a => a.items.forEach(i => campIds.push(i.id)));
+        const treeIds = []; TREE_PHASES.forEach(p => p.items.forEach(i => treeIds.push(i.id)));
+        const treeDone = treeIds.filter(id => state.checks[id]).length;
+        document.getElementById('treeMilestoneBadge').textContent = `${treeDone} / ${treeIds.length} Milestones`;
+
+        const allIds = [...campIds, ...treeIds];
+        const done = allIds.filter(id => state.checks[id]).length;
+        const pct = allIds.length > 0 ? Math.round((done / allIds.length) * 100) : 0;
+        document.getElementById('globalProgressText').textContent = `${done} / ${allIds.length} (${pct}%)`;
+        document.getElementById('globalProgressBar').style.width = `${pct}%`;
+      }
+
+      /* ----------------------------------------------------------------------
+         TAB 7: POE OVERLAY II CODEC & RENDERING
+         ---------------------------------------------------------------------- */
+      function base64ToBytes(b64) {
+        let norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+        while (norm.length % 4 !== 0) norm += '=';
+        const bin = atob(norm);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      function bytesToBase64(bytes, useUrl) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        let b64 = btoa(bin);
+        if (useUrl) b64 = b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        return b64;
+      }
+
+      async function decompressBytes(bytes) {
+        if (typeof DecompressionStream !== 'undefined') {
+          for (const fmt of ['gzip', 'deflate', 'deflate-raw']) {
+            try {
+              const ds = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(fmt));
+              const text = await new Response(ds).text();
+              if (text && text.trim().startsWith('{')) return { text, compression: fmt };
+            } catch (_) {}
+          }
+        }
+        return { text: new TextDecoder().decode(bytes), compression: 'none' };
+      }
+
+      async function compressString(str, mode = 'gzip') {
+        if (mode === 'none' || typeof CompressionStream === 'undefined') return new TextEncoder().encode(str);
+        const fmt = ['gzip', 'deflate', 'deflate-raw'].includes(mode) ? mode : 'gzip';
+        const cs = new Blob([str]).stream().pipeThrough(new CompressionStream(fmt));
+        return new Uint8Array(await new Response(cs).arrayBuffer());
+      }
+
+      async function decodeOverlayCode(raw) {
+        const cleaned = raw.trim().replace(/\s+/g, '');
+        if (!cleaned) throw new Error('Seed input is empty.');
+        if (cleaned.startsWith('{') && cleaned.endsWith('}')) {
+          return { obj: JSON.parse(raw.trim()), prefix: 'exile-guide:1:', isBase64Url: false, compression: 'gzip' };
+        }
+        const m = cleaned.match(/^(exile-guide:\d+:)/i);
+        const prefix = m ? m[1] : 'exile-guide:1:';
+        const payload = m ? cleaned.slice(prefix.length) : cleaned;
+        const isBase64Url = /[-_]/.test(payload) && !/[+/]/.test(payload);
+        const bytes = base64ToBytes(payload);
+        const { text, compression } = await decompressBytes(bytes);
+        return { obj: JSON.parse(text), prefix, isBase64Url, compression };
+      }
+
+      function detectAreaSchema(areas) {
+        const ids = Object.keys(areas || {});
+        if (ids.length === 0) return { field: 'notes', type: 'empty', textKey: null, sampleItem: null };
+        const keys = ['note', 'notes', 'customNotes', 'objectives', 'customObjectives', 'steps', 'text'];
+        for (const id of ids) {
+          const val = areas[id];
+          if (typeof val === 'string') return { field: null, type: 'directString', textKey: null, sampleItem: null };
+          if (val && typeof val === 'object' && !Array.isArray(val)) {
+            for (const k of keys) {
+              if (k in val) {
+                const v = val[k];
+                if (typeof v === 'string') return { field: k, type: 'string', textKey: null, sampleItem: null };
+                if (Array.isArray(v)) {
+                  if (v.length === 0 || typeof v[0] === 'string') return { field: k, type: 'stringArray', textKey: null, sampleItem: null };
+                  if (v[0] && typeof v[0] === 'object') {
+                    const tk = ['text', 'title', 'description', 'label', 'note', 'name'].find(t => typeof v[0][t] === 'string') || 'text';
+                    return { field: k, type: 'objectArray', textKey: tk, sampleItem: { ...v[0] } };
+                  }
+                }
+              }
+            }
+          }
+        }
+        return { field: 'notes', type: 'string', textKey: null, sampleItem: null };
+      }
+
+      function readAreaText(val, schema) {
+        if (schema.type === 'directString') return typeof val === 'string' ? val : '';
+        if (!val || typeof val !== 'object') return '';
+        const v = val[schema.field];
+        if (schema.type === 'string') return typeof v === 'string' ? v : '';
+        if (schema.type === 'stringArray') return Array.isArray(v) ? v.join('\n') : '';
+        if (schema.type === 'objectArray') return Array.isArray(v) ? v.map(x => (x && typeof x === 'object' ? (x[schema.textKey] || '') : String(x))).join('\n') : '';
+        return '';
+      }
+
+      function writeAreaText(existing, newText, schema) {
+        if (schema.type === 'directString') return newText;
+        const base = (existing && typeof existing === 'object' && !Array.isArray(existing)) ? { ...existing } : {};
+        const f = schema.field || 'notes';
+        if (schema.type === 'string' || schema.type === 'empty') base[f] = newText;
+        else if (schema.type === 'stringArray') base[f] = newText.split('\n').map(l => l.trim()).filter(Boolean);
+        else if (schema.type === 'objectArray') {
+          const lines = newText.split('\n').map(l => l.trim()).filter(Boolean);
+          const tmpl = schema.sampleItem ? { ...schema.sampleItem } : {};
+          base[f] = lines.map((line, idx) => {
+            const o = { ...tmpl };
+            o[schema.textKey] = line;
+            if ('id' in o) o.id = `assassin_${idx + 1}`;
+            if ('completed' in o) o.completed = false;
+            return o;
+          });
+        }
+        return base;
+      }
+
+      function renderOverlayManualCards() {
+        document.getElementById('manualCardsGrid').innerHTML = state.overlayPresets.map((p, idx) => `
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <h3 class="card-title" style="font-size:0.93rem;">${escapeHtml(p.title)}</h3>
+              <button class="btn btn-sm btn-green" type="button" data-copy-preset="${p.key}">Copy Note</button>
+            </div>
+            <div class="card-body">
+              <textarea class="textarea-ctrl" rows="5" data-edit-preset-idx="${idx}">${escapeHtml(p.text)}</textarea>
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('newAreaPresetSel').innerHTML =
+          state.overlayPresets.map(p => `<option value="${p.key}">${escapeHtml(p.title)}</option>`).join('');
+      }
+
+      function renderOverlayAreaList() {
+        const cont = document.getElementById('overlayAreaList');
+        const badge = document.getElementById('overlaySchemaBadge');
+        const ov = state.overlay;
+        document.getElementById('overlayGuideName').value = ov.guideName || 'PoE 2 1.0 Shadow Assassin v5 (Trade)';
+
+        if (!ov.guideObj || !ov.guideObj.areas) {
+          badge.className = 'badge badge-neutral'; badge.textContent = 'Waiting for seed';
+          cont.innerHTML = '<div style="color:var(--text-muted); font-style:italic; padding:8px 0;">Decode a seed code in Step 1 (or click "Load Demo Seed") to map your area IDs here.</div>';
+          return;
+        }
+
+        const ids = Object.keys(ov.guideObj.areas);
+        badge.className = ov.schema.type === 'empty' ? 'badge badge-gold' : 'badge badge-green';
+        badge.textContent = ov.schema.type === 'empty' ? 'Empty Areas Warning' : `Schema: ${ov.schema.type} (${ov.schema.field || 'direct'})`;
+
+        if (ids.length === 0) {
+          cont.innerHTML = '<div class="callout callout-gold" style="margin-bottom:0;"><strong>Empty Areas Warning:</strong> This seed has <code>"areas": {}</code>. Add one <code>test</code> note in Acts 1–4 towns inside PoE Overlay II first, re-export, and decode again!</div>';
+          return;
+        }
+
+        cont.innerHTML = ids.map(areaId => {
+          const map = ov.areaMappings[areaId] || { mode: 'keep', customText: readAreaText(ov.guideObj.areas[areaId], ov.schema) };
+          const opts = [
+            `<option value="keep" ${map.mode === 'keep' ? 'selected' : ''}>Keep Original</option>`,
+            ...state.overlayPresets.map(p => `<option value="${p.key}" ${map.mode === p.key ? 'selected' : ''}>Preset: ${escapeHtml(p.title)}</option>`),
+            `<option value="custom" ${map.mode === 'custom' ? 'selected' : ''}>Custom Text</option>`
+          ].join('');
+
+          const previewText = map.mode === 'keep'
+            ? readAreaText(ov.guideObj.areas[areaId], ov.schema)
+            : map.mode === 'custom' ? (map.customText || '') : ((state.overlayPresets.find(p => p.key === map.mode) || {}).text || '');
+
+          return `
+            <div class="area-item">
+              <div class="area-item-top">
+                <span class="badge badge-gold">${escapeHtml(areaId)}</span>
+                <div class="btn-row">
+                  <select class="select-ctrl" style="max-width:250px;" data-map-select="${escapeHtml(areaId)}">${opts}</select>
+                  <button class="btn btn-sm btn-danger" type="button" data-remove-area="${escapeHtml(areaId)}">Remove</button>
+                </div>
+              </div>
+              <textarea class="textarea-ctrl" rows="3" data-map-text="${escapeHtml(areaId)}" ${map.mode === 'custom' ? '' : 'readonly style="opacity:0.85;"'}>${escapeHtml(previewText)}</textarea>
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function handleDecodeSeed() {
+        const raw = document.getElementById('overlaySeedInput').value;
+        const status = document.getElementById('overlayDecodeStatus');
+        try {
+          const res = await decodeOverlayCode(raw);
+          const ov = state.overlay;
+          ov.seedRaw = raw; ov.prefix = res.prefix; ov.isBase64Url = res.isBase64Url; ov.compression = res.compression;
+          ov.guideObj = res.obj;
+          if (!ov.guideObj.areas || typeof ov.guideObj.areas !== 'object') ov.guideObj.areas = {};
+          ov.schema = detectAreaSchema(ov.guideObj.areas);
+          ov.guideName = ov.guideObj.name || 'PoE 2 1.0 Shadow Assassin v5 (Trade)';
+          ov.areaMappings = {};
+          const ids = Object.keys(ov.guideObj.areas);
+          ids.forEach(id => { ov.areaMappings[id] = { mode: 'keep', customText: readAreaText(ov.guideObj.areas[id], ov.schema) }; });
+
+          status.innerHTML = ids.length === 0
+            ? '<div class="callout callout-gold" style="margin-bottom:0;"><strong>Decoded, but "areas" is empty!</strong> Add one <code>test</code> note in Acts 1–4 towns inside PoE Overlay II first so real zone IDs are exported.</div>'
+            : `<div class="callout callout-green" style="margin-bottom:0;"><strong>Decoded OK:</strong> ${ids.length} area(s) &bull; ${ov.compression.toUpperCase()} / ${ov.isBase64Url ? 'Base64URL' : 'Base64'}</div>`;
+
+          renderOverlayAreaList();
+          saveState();
+          showToast(`Decoded ${ids.length} area(s)!`);
+        } catch (err) {
+          status.innerHTML = `<div class="callout callout-crimson" style="margin-bottom:0;"><strong>Decode Error:</strong> ${escapeHtml(err.message || 'Invalid share code.')}</div>`;
+          showToast('Failed to decode seed code.', true);
+        }
+      }
+
+      async function handleLoadDemoSeed() {
+        const demoObj = {
+          game: 'poe2', name: 'PoE 2 1.0 Shadow Assassin v5 (Trade)',
+          areas: {
+            g1_town_clearfell: { notes: 'test' },
+            g2_town_ardura: { notes: 'test' },
+            g3_town_ziggurat: { notes: 'test' },
+            g4_town_kingsmarch: { notes: 'test' }
+          }
+        };
+        const bytes = await compressString(JSON.stringify(demoObj), 'gzip');
+        document.getElementById('overlaySeedInput').value = 'exile-guide:1:' + bytesToBase64(bytes, false);
+        await handleDecodeSeed();
+        handleAutoMapActs();
+      }
+
+      function handleAutoMapActs() {
+        const ov = state.overlay;
+        if (!ov.guideObj || !ov.guideObj.areas) { showToast('Decode a seed code first.', true); return; }
+        const ids = Object.keys(ov.guideObj.areas);
+        if (ids.length === 0) { showToast('No Area IDs to map.', true); return; }
+        const actKeys = ['act1', 'act2', 'act3', 'act4', 'act5', 'act6', 'maps'];
+        ids.forEach((id, idx) => {
+          const lower = id.toLowerCase();
+          const found = state.overlayPresets.find(p => p.matchers.some(m => lower.includes(m)));
+          ov.areaMappings[id] = { mode: found ? found.key : actKeys[idx % actKeys.length], customText: '' };
+        });
+        renderOverlayAreaList();
+        saveState();
+        showToast(`Auto-mapped ${ids.length} area(s) with v5 presets!`);
+      }
+
+      async function handleGenerateShareCode() {
+        const ov = state.overlay;
+        if (!ov.guideObj || !ov.guideObj.areas) { showToast('Decode a seed code first.', true); return; }
+        const outObj = JSON.parse(JSON.stringify(ov.guideObj));
+        outObj.name = document.getElementById('overlayGuideName').value.trim() || 'PoE 2 1.0 Shadow Assassin v5 (Trade)';
+        if (!outObj.game) outObj.game = 'poe2';
+
+        Object.keys(outObj.areas).forEach(areaId => {
+          const map = ov.areaMappings[areaId];
+          if (!map || map.mode === 'keep') return;
+          const text = map.mode === 'custom' ? (map.customText || '') : ((state.overlayPresets.find(p => p.key === map.mode) || {}).text || '');
+          outObj.areas[areaId] = writeAreaText(outObj.areas[areaId], text, ov.schema);
+        });
+
+        try {
+          const bytes = await compressString(JSON.stringify(outObj), 'gzip');
+          const code = (ov.prefix || 'exile-guide:1:') + bytesToBase64(bytes, ov.isBase64Url);
+          document.getElementById('overlayOutputCode').value = code;
+
+          // Round-Trip Verification
+          const verify = await decodeOverlayCode(code);
+          const vCount = Object.keys((verify.obj && verify.obj.areas) || {}).length;
+          const badge = document.getElementById('overlayVerifyBadge');
+          badge.className = vCount > 0 ? 'badge badge-green' : 'badge badge-gold';
+          badge.textContent = vCount > 0 ? `Round-Trip Verified (${vCount} areas, ${code.length} chars)` : 'Verified JSON (0 areas)';
+          showToast('Share code generated & Round-Trip Verified!');
+        } catch (err) {
+          const badge = document.getElementById('overlayVerifyBadge');
+          badge.className = 'badge badge-crimson';
+          badge.textContent = 'Verification Failed';
+          showToast('Encoding error: ' + err.message, true);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         TABS & EVENT BINDINGS
+         ---------------------------------------------------------------------- */
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
+        saveState();
+      }
+
+      function setActiveSubTab(sub) {
+        state.activeSubTab = sub;
+        document.querySelectorAll('.subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.subtab === sub));
+        document.querySelectorAll('.subtab-panel').forEach(p => p.classList.toggle('active', p.id === `subtab-${sub}`));
+        saveState();
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => setActiveTab(b.dataset.tab)));
+        document.querySelectorAll('.subtab-btn').forEach(b => b.addEventListener('click', () => setActiveSubTab(b.dataset.subtab)));
+
+        // Level Input -> Auto-highlights Active Act (Tab 1) AND Active Tree Phase (Tab 2)
+        const lvlIn = document.getElementById('charLevelInput');
+        lvlIn.addEventListener('input', () => {
+          let v = parseInt(lvlIn.value, 10);
+          if (isNaN(v) || v < 1) v = 1;
+          if (v > 100) v = 100;
+          state.level = v;
+          saveState();
+          renderCampaign();
+          renderTreeTab();
+        });
+
+        document.getElementById('btnExpandActs').addEventListener('click', () => {
+          CAMPAIGN_ACTS.forEach(a => { state.collapsedActs[a.id] = false; });
+          saveState(); renderCampaign();
+        });
+        document.getElementById('btnCollapseActs').addEventListener('click', () => {
+          CAMPAIGN_ACTS.forEach(a => { state.collapsedActs[a.id] = true; });
+          saveState(); renderCampaign();
+        });
+
+        // Global Delegated Checkboxes
+        document.addEventListener('change', (e) => {
+          const cb = e.target;
+          if (cb.matches('input[data-check-id]')) {
+            state.checks[cb.dataset.checkId] = cb.checked;
+            const lbl = cb.closest('.check-item');
+            if (lbl) lbl.classList.toggle('checked', cb.checked);
+            saveState();
+            updateGlobalProgress();
+            renderCampaign();
+            renderTreeTab();
+          } else if (cb.matches('input[data-pivot-id]')) {
+            state.pivotChecks[cb.dataset.pivotId] = cb.checked;
+            const lbl = cb.closest('.check-item');
+            if (lbl) lbl.classList.toggle('checked', cb.checked);
+            saveState();
+            updatePivotVerdict();
+          }
+        });
+
+        // Tab 2: Search Chips, URL Saver, Custom Notables
+        document.getElementById('searchChipsContainer').addEventListener('click', (e) => {
+          const chip = e.target.closest('[data-search-chip]');
+          if (!chip) return;
+          copyToClipboard(chip.dataset.searchChip, `Copied "${chip.dataset.searchChip}" — paste into PoE2DB search!`);
+        });
+
+        document.getElementById('treeUrlsContainer').addEventListener('input', (e) => {
+          const inp = e.target.closest('input[data-tree-url]');
+          if (!inp) return;
+          state.treeUrls[inp.dataset.treeUrl] = inp.value;
+          saveState();
+        });
+
+        document.getElementById('treeUrlsContainer').addEventListener('click', (e) => {
+          const saveBtn = e.target.closest('[data-save-tree]');
+          if (saveBtn) { saveState(); showToast('Tree URL saved!'); return; }
+          const openBtn = e.target.closest('[data-open-tree]');
+          if (openBtn) { window.open(state.treeUrls[openBtn.dataset.openTree] || DEFAULT_TREE_URL, '_blank', 'noopener,noreferrer'); return; }
+          const copyBtn = e.target.closest('[data-copy-tree]');
+          if (copyBtn) { copyToClipboard(state.treeUrls[copyBtn.dataset.copyTree] || DEFAULT_TREE_URL, 'Tree URL copied!'); }
+        });
+
+        document.getElementById('btnToggleIframe').addEventListener('click', () => {
+          const box = document.getElementById('treeIframeBox');
+          const open = !box.classList.contains('open');
+          box.classList.toggle('open', open);
+          if (open) {
+            const url = state.treeUrls.act12 || DEFAULT_TREE_URL;
+            document.getElementById('iframeCurrentUrl').textContent = url;
+            document.getElementById('iframeOpenNewTab').href = url;
+            document.getElementById('treePreviewIframe').src = url;
+          }
+        });
+
+        document.getElementById('customNotableForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('cnName').value.trim();
+          const effect = document.getElementById('cnEffect').value.trim();
+          if (!name || !effect) return;
+          state.customNotables.unshift({ id: 'cn_' + Date.now(), name, effect });
+          document.getElementById('cnName').value = '';
+          document.getElementById('cnEffect').value = '';
+          saveState(); renderCustomNotables(); showToast(`Logged "${name}"!`);
+        });
+
+        document.getElementById('customNotablesBody').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-del-cn]');
+          if (!btn) return;
+          state.customNotables = state.customNotables.filter(x => x.id !== btn.dataset.delCn);
+          saveState(); renderCustomNotables(); showToast('Removed notable.');
+        });
+
+        // Tab 3: Shade, Curse, Spirit
+        document.getElementById('shadeTree').addEventListener('input', (e) => { state.shades.tree = parseInt(e.target.value, 10) || 0; saveState(); updateShadeCalc(); });
+        document.getElementById('shadeCoins').addEventListener('change', (e) => { state.shades.coins = parseInt(e.target.value, 10) || 0; saveState(); updateShadeCalc(); });
+        document.getElementById('shadeDualKris').addEventListener('change', (e) => { state.shades.dualKris = e.target.checked; saveState(); updateShadeCalc(); });
+        document.getElementById('shadeNightwalker').addEventListener('change', (e) => { state.shades.nightwalker = e.target.checked; saveState(); updateShadeCalc(); });
+
+        [['curseBelt', 'belt'], ['curseHollow', 'hollow'], ['curseRune', 'rune'], ['curseInnerFaith', 'innerFaith']].forEach(([id, k]) => {
+          document.getElementById(id).addEventListener('change', (e) => { state.curse[k] = e.target.checked; saveState(); updateCurseCalc(); });
+        });
+
+        [['spCampaign', 'campaign'], ['spGear', 'gear'], ['spExtra', 'extra'], ['maxDarknessInput', 'maxDarkness']].forEach(([id, k]) => {
+          const el = document.getElementById(id);
+          el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+            state.spirit[k] = parseInt(el.value, 10) || 0;
+            saveState(); updateSpiritCalc();
+          });
+        });
+
+        [['gemGD', 'gd'], ['gemGrim', 'grim'], ['gemWD', 'wd'], ['gemCloak', 'cloak'], ['gemDire1', 'dire1'], ['gemDire2', 'dire2']].forEach(([id, k]) => {
+          document.getElementById(id).addEventListener('change', (e) => { state.spirit.gems[k] = e.target.checked; saveState(); updateSpiritCalc(); });
+        });
+
+        document.querySelectorAll('[data-sp-preset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = btn.dataset.spPreset;
+            const g = state.spirit.gems;
+            Object.keys(g).forEach(k => { g[k] = false; });
+            g.gd = true; state.spirit.extra = 0;
+            if (p === 'act1') { state.spirit.campaign = 30; state.spirit.gear = 0; }
+            else if (p === 'act5') { state.spirit.campaign = 100; state.spirit.gear = 0; g.grim = true; }
+            else if (p === 'earlyMaps') { state.spirit.campaign = 100; state.spirit.gear = 20; g.grim = true; g.wd = true; }
+            else if (p === 'lowLife') { state.spirit.campaign = 100; state.spirit.gear = 50; g.grim = true; g.dire1 = true; g.dire2 = true; }
+            else if (p === 'guard') { state.spirit.campaign = 100; state.spirit.gear = 50; g.grim = true; g.cloak = true; }
+            saveState(); syncTab3UI(); showToast('Applied Spirit preset!');
+          });
+        });
+
+        // Tab 4: Copy Skill Links
+        document.getElementById('skillsContainer').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-copy-skill]');
+          if (!btn) return;
+          const sk = SKILL_CARDS.find(x => x.id === btn.dataset.copySkill);
+          if (sk) copyToClipboard(`${sk.name}: ${sk.links}`, `Copied ${sk.name} links!`);
+        });
+
+        // Tab 5: Trade Filters & Coin Log
+        document.getElementById('tradeFiltersContainer').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-copy-tf]');
+          if (!btn) return;
+          const tf = TRADE_FILTERS.find(x => x.id === btn.dataset.copyTf);
+          if (tf) copyToClipboard(tf.copy, `Copied ${tf.title}!`);
+        });
+
+        document.getElementById('coinForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const mods = document.getElementById('coinMods').value.trim();
+          if (!mods) return;
+          state.coins.unshift({
+            id: 'c_' + Date.now(),
+            mods,
+            boss: document.getElementById('coinBoss').value.trim(),
+            action: document.getElementById('coinAction').value,
+            amount: parseFloat(document.getElementById('coinAmount').value) || 0,
+            curr: document.getElementById('coinCurr').value
+          });
+          document.getElementById('coinMods').value = '';
+          document.getElementById('coinBoss').value = '';
+          document.getElementById('coinAmount').value = '0';
+          saveState(); renderCoinLog(); showToast('Coin entry logged!');
+        });
+
+        document.getElementById('coinLogBody').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-del-coin]');
+          if (!btn) return;
+          state.coins = state.coins.filter(c => c.id !== btn.dataset.delCoin);
+          saveState(); renderCoinLog(); showToast('Coin entry deleted.');
+        });
+
+        // Tab 6: Scratchpad
+        document.getElementById('scratchpad').addEventListener('input', (e) => {
+          state.scratchpad = e.target.value;
+          state.scratchpadSavedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          document.getElementById('scratchpadSavedAt').textContent = `Saved ${state.scratchpadSavedAt}`;
+          saveState();
+        });
+
+        // Tab 7: PoE Overlay II Builder
+        document.getElementById('btnDecodeSeed').addEventListener('click', handleDecodeSeed);
+        document.getElementById('btnLoadDemoSeed').addEventListener('click', handleLoadDemoSeed);
+        document.getElementById('btnClearSeed').addEventListener('click', () => {
+          document.getElementById('overlaySeedInput').value = '';
+          document.getElementById('overlayOutputCode').value = '';
+          document.getElementById('overlayDecodeStatus').innerHTML = '';
+          state.overlay.seedRaw = ''; state.overlay.guideObj = null; state.overlay.areaMappings = {};
+          saveState(); renderOverlayAreaList();
+        });
+        document.getElementById('btnAutoMapActs').addEventListener('click', handleAutoMapActs);
+        document.getElementById('btnGenerateShare').addEventListener('click', handleGenerateShareCode);
+        document.getElementById('btnCopyShare').addEventListener('click', () => {
+          copyToClipboard(document.getElementById('overlayOutputCode').value, 'exile-guide:1 share code copied!');
+        });
+
+        document.getElementById('overlayGuideName').addEventListener('input', (e) => {
+          state.overlay.guideName = e.target.value; saveState();
+        });
+
+        const areaList = document.getElementById('overlayAreaList');
+        areaList.addEventListener('change', (e) => {
+          const sel = e.target.closest('select[data-map-select]');
+          if (!sel) return;
+          const id = sel.dataset.mapSelect;
+          const prev = state.overlay.areaMappings[id] || { customText: '' };
+          state.overlay.areaMappings[id] = { mode: sel.value, customText: prev.customText || '' };
+          saveState(); renderOverlayAreaList();
+        });
+        areaList.addEventListener('input', (e) => {
+          const ta = e.target.closest('textarea[data-map-text]');
+          if (!ta) return;
+          const id = ta.dataset.mapText;
+          if (!state.overlay.areaMappings[id]) state.overlay.areaMappings[id] = { mode: 'custom', customText: '' };
+          state.overlay.areaMappings[id].customText = ta.value;
+          saveState();
+        });
+        areaList.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-remove-area]');
+          if (!btn || !state.overlay.guideObj) return;
+          const id = btn.dataset.removeArea;
+          delete state.overlay.guideObj.areas[id];
+          delete state.overlay.areaMappings[id];
+          saveState(); renderOverlayAreaList(); showToast(`Removed area "${id}".`);
+        });
+
+        document.getElementById('btnAddAreaKey').addEventListener('click', () => {
+          const key = document.getElementById('newAreaKeyInput').value.trim();
+          const presetKey = document.getElementById('newAreaPresetSel').value;
+          if (!key) { showToast('Enter an Area ID first.', true); return; }
+          if (!state.overlay.guideObj) {
+            state.overlay.guideObj = { game: 'poe2', name: state.overlay.guideName, areas: {} };
+            state.overlay.schema = { field: 'notes', type: 'string', textKey: null, sampleItem: null };
+          }
+          state.overlay.guideObj.areas[key] = writeAreaText({}, '', state.overlay.schema);
+          state.overlay.areaMappings[key] = { mode: presetKey || 'act1', customText: '' };
+          document.getElementById('newAreaKeyInput').value = '';
+          saveState(); renderOverlayAreaList(); showToast(`Added area "${key}"!`);
+        });
+
+        // Sync Custom Tree Notables from Tab 2 into Act 5 & Maps Overlay Presets
+        document.getElementById('btnSyncCustomNotables').addEventListener('click', () => {
+          if (state.customNotables.length === 0) {
+            showToast('No custom notables logged in Tab 2 yet.', true);
+            return;
+          }
+          const targets = state.overlayPresets.filter(p => p.key === 'act5' || p.key === 'maps');
+          let added = 0;
+          state.customNotables.forEach(cn => {
+            const line = `1.0 NOTABLE: ${cn.name} (${cn.effect})`;
+            targets.forEach(t => {
+              if (!t.text.includes(line)) {
+                t.text = t.text.trim() + '\n' + line;
+                added++;
+              }
+            });
+          });
+          saveState(); renderOverlayManualCards(); renderOverlayAreaList();
+          showToast(added > 0 ? `Synced custom notables into Act 5 & Maps overlay notes!` : 'Already synced!');
+        });
+
+        document.getElementById('btnResetPresets').addEventListener('click', () => {
+          state.overlayPresets = DEFAULT_V5_PRESETS.map(p => ({ ...p }));
+          saveState(); renderOverlayManualCards(); renderOverlayAreaList();
+          showToast('Reset presets to v5 defaults!');
+        });
+
+        const manualGrid = document.getElementById('manualCardsGrid');
+        manualGrid.addEventListener('input', (e) => {
+          const ta = e.target.closest('textarea[data-edit-preset-idx]');
+          if (!ta) return;
+          const idx = parseInt(ta.dataset.editPresetIdx, 10);
+          if (state.overlayPresets[idx]) {
+            state.overlayPresets[idx].text = ta.value;
+            saveState(); renderOverlayAreaList();
+          }
+        });
+        manualGrid.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-copy-preset]');
+          if (!btn) return;
+          const p = state.overlayPresets.find(x => x.key === btn.dataset.copyPreset);
+          if (p) copyToClipboard(p.text, `Copied ${p.title} note!`);
+        });
+
+        document.getElementById('btnCopyAllActs').addEventListener('click', () => {
+          const all = state.overlayPresets.map(p => `=== ${p.title} ===\n${p.text}`).join('\n\n');
+          copyToClipboard(all, 'Copied all Acts 1–6 & Maps notes!');
+        });
+
+        // Export / Import (with v3/v4 Migration) / Reset
+        document.getElementById('btnExport').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `poe2-1-0-assassin-v5-lvl${state.level}.json`;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Exported v5 JSON backup!');
+        });
+
+        const fileIn = document.getElementById('importFileInput');
+        document.getElementById('btnImport').addEventListener('click', () => fileIn.click());
+        fileIn.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              state = migrateAndMerge(parsed);
+              saveState(); initAll();
+              showToast('Imported & migrated JSON backup!');
+            } catch (err) {
+              showToast('Invalid JSON backup file.', true);
+            }
+          };
+          reader.readAsText(file);
+          fileIn.value = '';
+        });
+
+        const modal = document.getElementById('resetModal');
+        document.getElementById('btnReset').addEventListener('click', () => modal.classList.add('open'));
+        document.getElementById('btnCancelReset').addEventListener('click', () => modal.classList.remove('open'));
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+        document.getElementById('btnConfirmReset').addEventListener('click', () => {
+          state = getDefaultState(); saveState(); initAll();
+          modal.classList.remove('open'); showToast('All v5 data reset.');
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         INIT
+         ---------------------------------------------------------------------- */
+      function initAll() {
+        document.getElementById('charLevelInput').value = state.level || 1;
+        document.getElementById('overlaySeedInput').value = state.overlay.seedRaw || '';
+        renderCampaign();
+        renderTreeTab();
+        syncTab3UI();
+        renderSkills();
+        renderTradeFilters();
+        renderCoinLog();
+        renderPivot();
+        renderOverlayManualCards();
+        renderOverlayAreaList();
+        updateGlobalProgress();
+        setActiveTab(state.activeTab || 'campaign');
+        setActiveSubTab(state.activeSubTab || 'share');
+      }
+
+      bindEvents();
+      initAll();
+    })();
+  </script>
+</body>
+</html>
